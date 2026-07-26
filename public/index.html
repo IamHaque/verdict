@@ -18,6 +18,22 @@
       <div id="progress-label"></div>
     </div>
 
+    <div id="error-screen" class="screen hidden">
+      <div class="card card-center">
+        <div class="wordmark" style="margin-bottom:16px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="28" height="28">
+            <rect x="11" y="14" width="2" height="8" rx="1"/>
+            <path d="M7 10l4-4 5 5-4 4z"/>
+            <path d="M13 9l3-3"/>
+            <path d="M17 5l2-2"/>
+          </svg>
+          <span>Verdict</span>
+        </div>
+        <p id="error-message" style="margin-bottom:16px;color:var(--muted)"></p>
+        <button class="btn btn-primary" id="error-retry-btn">Try Again</button>
+      </div>
+    </div>
+
     <div id="loading-screen" class="screen">
       <div class="card" style="text-align:center">
         <div style="font-family:'Fraunces',Georgia,serif;font-size:1.25rem;margin-bottom:16px;color:var(--muted)">Verdict</div>

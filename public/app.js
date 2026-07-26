@@ -146,7 +146,24 @@ function selectOption(participantId) {
     participantId
   }).then(() => {
     document.getElementById('next-btn').disabled = false;
-  }).catch(console.error);
+  }).catch(() => {
+    showAnswerRetry(participantId);
+  });
+}
+
+function showAnswerRetry(participantId) {
+  const existing = document.getElementById('answer-retry');
+  if (existing) existing.remove();
+  const toast = document.createElement('div');
+  toast.id = 'answer-retry';
+  toast.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-size:0.875rem;z-index:100;display:flex;align-items:center;gap:10px;white-space:nowrap';
+  toast.innerHTML = '<span>Couldn\'t save answer</span><button class="btn btn-sm" style="background:var(--gold);color:#fff;border:none;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:0.8125rem">Retry</button>';
+  toast.querySelector('button').addEventListener('click', () => {
+    toast.remove();
+    selectOption(participantId);
+  });
+  document.body.appendChild(toast);
+  setTimeout(() => { if (toast.parentNode) toast.remove(); }, 8000);
 }
 
 function renderNavButtons() {
@@ -307,8 +324,8 @@ function jumpTo(index) {
 async function init() {
   state.boardSlug = getBoardSlug();
   if (!state.boardSlug) {
-    showScreen('question-screen');
-    document.getElementById('question-text').textContent = 'No board specified.';
+    showScreen('error-screen');
+    document.getElementById('error-message').textContent = 'No board specified in the URL.';
     return;
   }
 
@@ -319,6 +336,13 @@ async function init() {
       apiGet('/board/' + state.boardSlug + '/questions'),
       apiGet('/board/' + state.boardSlug + '/progress/' + state.voterId)
     ]);
+
+    if (questionsData.questions.length === 0 && questionsData.participants.length === 0) {
+      showScreen('error-screen');
+      document.getElementById('error-message').textContent = 'This board doesn\'t exist or isn\'t active.';
+      document.getElementById('error-retry-btn').onclick = () => { window.location.href = '/'; };
+      return;
+    }
 
     state.questions = questionsData.questions;
     state.participants = questionsData.participants;
@@ -346,8 +370,9 @@ async function init() {
     }
   } catch (err) {
     console.error('Failed to load:', err);
-    document.getElementById('question-text').textContent = 'Failed to load questions. Please refresh.';
-    showScreen('question-screen');
+    showScreen('error-screen');
+    document.getElementById('error-message').textContent = 'This board doesn\'t exist or isn\'t active.';
+    document.getElementById('error-retry-btn').onclick = () => { window.location.href = '/'; };
   }
 }
 
@@ -360,6 +385,7 @@ document.getElementById('next-btn').addEventListener('click', goNext);
 document.getElementById('back-btn').addEventListener('click', goBack);
 
 document.getElementById('filter-input').addEventListener('input', renderOptions);
+document.getElementById('error-retry-btn').addEventListener('click', () => location.reload());
 
 document.addEventListener('keydown', (e) => {
   if (document.getElementById('completion-screen').classList.contains('hidden') === false) return;

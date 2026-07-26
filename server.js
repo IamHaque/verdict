@@ -40,10 +40,6 @@ app.get('/admin/:token', (req, res) => {
 });
 
 app.get('/vote/:slug', (req, res) => {
-  const board = db.getBoardBySlug(req.params.slug);
-  if (!board) {
-    return res.status(404).send('Board not found');
-  }
   const html = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
   res.send(html);
 });
