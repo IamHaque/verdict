@@ -107,11 +107,11 @@ This file is the single source of truth for build progress. It works alongside `
 
 | ID  | Story                                                 | Depends on | Status      | Notes                                                            |
 | --- | ----------------------------------------------------- | ---------- | ----------- | ---------------------------------------------------------------- |
-| J1  | Sticky bottom action bar (voter site)                 | D5         | Not Started |                                                                  |
-| J2  | Sticky top progress bar                               | D6         | Not Started |                                                                  |
+| J1  | Sticky bottom action bar (voter site)                 | D5         | Done       | #nav-row fixed to bottom with safe-area padding, #app padding-bottom added |
+| J2  | Sticky top progress bar                               | D6         | Done       | #progress-bar-container sticky with --paper background                |
 | J3  | Replace hover-reliant states with tap/active feedback | D4         | Not Started |                                                                  |
 | J4  | Visual identity refresh                               | E3         | Not Started | **Superseded — implement Epic M (M0–M2) instead of this story.** |
-| J5  | Single-column options by default on phones            | D3, E1     | Not Started |                                                                  |
+| J5  | Single-column options by default on phones            | D3, E1     | Done       | Single-column breakpoint widened from 480px to 599px             |
 
 ## Epic K — Multi-Board Support (v2)
 
@@ -135,7 +135,7 @@ This file is the single source of truth for build progress. It works alongside `
 
 | ID  | Story                                                     | Depends on     | Status      | Notes                                                       |
 | --- | --------------------------------------------------------- | -------------- | ----------- | ----------------------------------------------------------- |
-| M0  | Design system foundation                                  | None           | Not Started |                                                             |
+| M0  | Design system foundation                                  | None           | Done                  | DESIGN.md created; both CSS surfaces updated with shared :root tokens (ink/gold/paper); Fraunces+Inter fonts added |
 | M1  | Redesign the voter-facing flow shell                      | M0, J1, J2, J5 | Not Started |                                                             |
 | M2  | Selection & completion micro-interactions ("the verdict") | M1             | Not Started |                                                             |
 | M3  | Redesign the admin panel to match                         | M0, K5         | Not Started |                                                             |
@@ -152,5 +152,5 @@ This file is the single source of truth for build progress. It works alongside `
 _(The agent should keep this section updated to whatever story/stories are actively in progress, so anyone opening this file can see the current state in one glance without reading the whole table.)_
 
 **Status:** v1 (Epics A–H) complete and deployed. Starting v2: bug fix, multi-board support, full UI/UX redesign, deployment update (Sections 12–13 of `verdict-spec.md`).
-**Currently working on:** Epic K — multi-board data model and API
-**Next up:** K1 (boards table + data migration) → K2 (admin endpoints: list & create boards) → K3 (scope existing endpoints) → K4 (board-scoped voter site) → K5 (admin Boards list) → Epic M → Epic J remaining → Epic L
+**Currently working on:** Epic M (M0 done) — full UI/UX redesign
+**Next up:** M1 (voter site redesign) + M3 (admin redesign) in parallel → M2 → J1/J2/J3/J5 → M4–M7 → M8 (optional) → Epic L
