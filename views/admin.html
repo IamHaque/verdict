@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verdict — Admin</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --accent: #6366f1; --accent-hover: #4f46e5;
+      --accent-light: #eef2ff; --bg: #f8fafc;
+      --card-bg: #fff; --text: #1e293b;
+      --text-muted: #64748b; --border: #e2e8f0;
+      --radius: 12px; --shadow: 0 1px 3px rgba(0,0,0,0.08);
+      --transition: 200ms ease;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+    #app { max-width: 860px; margin: 0 auto; padding: 24px 16px; }
+    h1 { font-size: 1.5rem; margin-bottom: 20px; }
+    h2 { font-size: 1.125rem; margin-bottom: 12px; }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 4px; margin-bottom: 24px; background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--shadow); padding: 4px; }
+    .tab { flex: 1; padding: 10px; text-align: center; border: none; background: transparent; border-radius: 8px; cursor: pointer; font-size: 0.9375rem; font-weight: 500; color: var(--text-muted); transition: all var(--transition); }
+    .tab:hover { color: var(--text); }
+    .tab.active { background: var(--accent); color: #fff; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* Cards */
+    .card { background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; margin-bottom: 16px; }
+    .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .stat-card { background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; text-align: center; }
+    .stat-card .number { font-size: 1.75rem; font-weight: 700; color: var(--accent); }
+    .stat-card .label { font-size: 0.8125rem; color: var(--text-muted); margin-top: 4px; }
+
+    /* Activity feed */
+    .activity-item { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.875rem; }
+    .activity-item:last-child { border-bottom: none; }
+    .activity-item .time { color: var(--text-muted); font-size: 0.8125rem; }
+
+    /* Quick actions */
+    .quick-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      padding: 8px 16px; border-radius: 8px; font-size: 0.875rem; font-weight: 500;
+      cursor: pointer; border: 2px solid var(--border); background: var(--card-bg);
+      color: var(--text); transition: all var(--transition);
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-sm { padding: 4px 10px; font-size: 0.8125rem; }
+
+    /* Lists */
+    .list-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .list-item:last-child { border-bottom: none; }
+    .list-item .name { flex: 1; }
+    .list-item .actions { display: flex; gap: 6px; align-items: center; }
+    .add-row { display: flex; gap: 8px; margin-top: 12px; }
+    .add-row input { flex: 1; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.875rem; outline: none; }
+    .add-row input:focus { border-color: var(--accent); }
+
+    /* Results overview */
+    .result-row { padding: 12px 0; border-bottom: 1px solid var(--border); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .result-row:hover { background: var(--accent-light); margin: 0 -20px; padding: 12px 20px; border-radius: 8px; }
+    .result-row:last-child { border-bottom: none; }
+    .result-row .leader { font-size: 0.8125rem; color: var(--text-muted); }
+    .result-detail-bar { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+    .result-detail-bar .bar { height: 24px; background: var(--accent-light); border-radius: 4px; min-width: 4px; transition: width var(--transition); }
+    .result-detail-bar .label { font-size: 0.875rem; min-width: 100px; }
+    .result-detail-bar .stat { font-size: 0.8125rem; color: var(--text-muted); min-width: 80px; text-align: right; }
+
+    .back-link { cursor: pointer; color: var(--accent); font-size: 0.875rem; margin-bottom: 16px; display: inline-block; }
+    .back-link:hover { text-decoration: underline; }
+
+    .no-access { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+
+    .copied-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--text); color: #fff; padding: 10px 20px; border-radius: 8px; font-size: 0.875rem; z-index: 100; }
+
+    .zero-collapse { font-size: 0.8125rem; color: var(--text-muted); margin-top: 8px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <h1>Verdict Admin</h1>
+
+    <div class="tabs" id="tab-bar">
+      <button class="tab active" data-tab="dashboard">Dashboard</button>
+      <button class="tab" data-tab="manage">Manage</button>
+      <button class="tab" data-tab="results">Results</button>
+    </div>
+
+    <div id="tab-dashboard" class="tab-content active">
+      <div class="stat-row" id="stat-row"></div>
+
+      <div class="card">
+        <h2>Completion</h2>
+        <p id="completion-text"></p>
+      </div>
+
+      <div class="card">
+        <h2>Recent Activity</h2>
+        <div id="activity-feed"></div>
+      </div>
+
+      <div class="card">
+        <h2>Quick Actions</h2>
+        <div class="quick-actions">
+          <button class="btn btn-primary" data-action="add-question">+ Add Question</button>
+          <button class="btn btn-primary" data-action="add-participant">+ Add Participant</button>
+          <button class="btn" data-action="export-csv">Export CSV</button>
+          <button class="btn" data-action="copy-link">Copy Voter Link</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-manage" class="tab-content">
+      <div class="card">
+        <h2>Participants</h2>
+        <div id="participants-list"></div>
+        <div class="add-row">
+          <input type="text" id="new-participant-input" placeholder="Add participant...">
+          <button class="btn btn-primary" id="add-participant-btn">Add</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Questions</h2>
+        <div id="questions-list"></div>
+        <div class="add-row">
+          <input type="text" id="new-question-input" placeholder="Add question...">
+          <button class="btn btn-primary" id="add-question-btn">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-results" class="tab-content">
+      <div id="results-overview"></div>
+      <div id="results-detail" class="hidden"></div>
+    </div>
+  </div>
+
+  <script>
+    const API = '/api/admin';
+    let ADMIN_TOKEN = window.ADMIN_TOKEN || sessionStorage.getItem('adminToken');
+
+    if (!ADMIN_TOKEN) {
+      document.getElementById('app').innerHTML = '<div class="no-access"><p>No access. This panel is only available via the admin secret URL.</p></div>';
+    } else {
+      sessionStorage.setItem('adminToken', ADMIN_TOKEN);
+      initAdmin();
+    }
+
+    function headers() {
+      return { 'Content-Type': 'application/json', 'X-Admin-Key': ADMIN_TOKEN };
+    }
+
+    async function apiGet(path) {
+      const r = await fetch(API + path, { headers: headers() });
+      if (!r.ok) throw new Error(await r.text());
+      return r.json();
+    }
+
+    async function apiPost(path, body) {
+      const r = await fetch(API + path, { method: 'POST', headers: headers(), body: JSON.stringify(body) });
+      if (!r.ok) throw new Error(await r.text());
+      return r.json();
+    }
+
+    async function apiPatch(path, body) {
+      const r = await fetch(API + path, { method: 'PATCH', headers: headers(), body: JSON.stringify(body) });
+      if (!r.ok) throw new Error(await r.text());
+      return r.json();
+    }
+
+    async function apiResultsGet(path) {
+      const r = await fetch('/api' + path, { headers: headers() });
+      if (!r.ok) throw new Error(await r.text());
+      return r.json();
+    }
+
+    // Tab switching
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+        if (tab.dataset.tab === 'dashboard') loadDashboard();
+        if (tab.dataset.tab === 'manage') loadManage();
+        if (tab.dataset.tab === 'results') loadResults();
+      });
+    });
+
+    // Quick action: focus add question/participant
+    document.querySelectorAll('[data-action]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.action;
+        if (action === 'add-question') {
+          document.querySelector('[data-tab="manage"]').click();
+          document.getElementById('new-question-input').focus();
+        } else if (action === 'add-participant') {
+          document.querySelector('[data-tab="manage"]').click();
+          document.getElementById('new-participant-input').focus();
+        } else if (action === 'export-csv') {
+          exportCSV();
+        } else if (action === 'copy-link') {
+          copyVoterLink();
+        }
+      });
+    });
+
+    // Add participant
+    document.getElementById('add-participant-btn').addEventListener('click', async () => {
+      const input = document.getElementById('new-participant-input');
+      const name = input.value.trim();
+      if (!name) return;
+      await apiPost('/participants', { name });
+      input.value = '';
+      loadManage();
+    });
+    document.getElementById('new-participant-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('add-participant-btn').click();
+    });
+
+    // Add question
+    document.getElementById('add-question-btn').addEventListener('click', async () => {
+      const input = document.getElementById('new-question-input');
+      const text = input.value.trim();
+      if (!text) return;
+      await apiPost('/questions', { text });
+      input.value = '';
+      loadManage();
+    });
+    document.getElementById('new-question-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('add-question-btn').click();
+    });
+
+    async function initAdmin() {
+      loadDashboard();
+    }
+
+    // Dashboard
+    async function loadDashboard() {
+      try {
+        const data = await apiGet('/dashboard');
+        renderStats(data);
+        document.getElementById('completion-text').textContent =
+          `${data.votersCompleted} of ${data.uniqueVoters} voters completed all questions.`;
+        renderActivity(data.recentActivity);
+      } catch (e) {
+        console.error('Dashboard load failed:', e);
+      }
+    }
+
+    function renderStats(data) {
+      const row = document.getElementById('stat-row');
+      row.innerHTML = '';
+      const items = [
+        { label: 'Participants', value: data.totalParticipants },
+        { label: 'Active Questions', value: data.totalQuestions },
+        { label: 'Total Responses', value: data.totalResponses },
+        { label: 'Unique Voters', value: data.uniqueVoters }
+      ];
+      for (const item of items) {
+        const div = document.createElement('div');
+        div.className = 'stat-card';
+        div.innerHTML = '<div class="number">' + item.value + '</div><div class="label">' + item.label + '</div>';
+        row.appendChild(div);
+      }
+    }
+
+    function renderActivity(activity) {
+      const feed = document.getElementById('activity-feed');
+      feed.innerHTML = '';
+      if (!activity || activity.length === 0) {
+        feed.innerHTML = '<div class="activity-item">No activity yet.</div>';
+        return;
+      }
+      for (const item of activity) {
+        const div = document.createElement('div');
+        div.className = 'activity-item';
+        div.innerHTML = 'New response on <em>"' + escapeHtml(item.questionText) + '"</em> <span class="time">' + item.timestamp + '</span>';
+        feed.appendChild(div);
+      }
+    }
+
+    // Manage
+    async function loadManage() {
+      try {
+        const [parts, questions] = await Promise.all([
+          apiGet('/participants'),
+          apiGet('/questions')
+        ]);
+        renderParticipantList(parts);
+        renderQuestionList(questions);
+      } catch (e) {
+        console.error('Manage load failed:', e);
+      }
+    }
+
+    function renderParticipantList(participants) {
+      const list = document.getElementById('participants-list');
+      list.innerHTML = '';
+      for (const p of participants) {
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        div.innerHTML = '<span class="name">' + escapeHtml(p.name) + (p.active ? '' : ' <em>(inactive)</em>') + '</span>' +
+          '<div class="actions">' +
+          '<button class="btn btn-sm" data-toggle-participant="' + p.id + '">' + (p.active ? 'Deactivate' : 'Activate') + '</button>' +
+          '</div>';
+        list.appendChild(div);
+      }
+      list.querySelectorAll('[data-toggle-participant]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.toggleParticipant;
+          const p = participants.find(x => x.id == id);
+          await apiPatch('/participants/' + id, { active: p.active ? 0 : 1 });
+          loadManage();
+        });
+      });
+    }
+
+    function renderQuestionList(questions) {
+      const list = document.getElementById('questions-list');
+      list.innerHTML = '';
+      for (const q of questions) {
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        div.innerHTML = '<span class="name">' + escapeHtml(q.text) + (q.active ? '' : ' <em>(inactive)</em>') + '</span>' +
+          '<div class="actions">' +
+          '<button class="btn btn-sm" data-toggle-question="' + q.id + '">' + (q.active ? 'Deactivate' : 'Activate') + '</button>' +
+          '</div>';
+        list.appendChild(div);
+      }
+      list.querySelectorAll('[data-toggle-question]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.toggleQuestion;
+          const q = questions.find(x => x.id == id);
+          await apiPatch('/questions/' + id, { active: q.active ? 0 : 1 });
+          loadManage();
+        });
+      });
+    }
+
+    // Results
+    async function loadResults() {
+      document.getElementById('results-detail').classList.add('hidden');
+      document.getElementById('results-detail').innerHTML = '';
+      const overview = document.getElementById('results-overview');
+      overview.classList.remove('hidden');
+      overview.innerHTML = '<div class="card"><h2>Results Overview</h2><div id="results-list"></div></div>';
+
+      try {
+        const data = await apiResultsGet('/results');
+        const list = document.getElementById('results-list');
+        list.innerHTML = '';
+        for (const r of data.results) {
+          const div = document.createElement('div');
+          div.className = 'result-row';
+          const leader = r.tallies.length > 0 && r.tallies[0].count > 0 ? r.tallies[0].name : null;
+          div.innerHTML = '<div><strong>' + escapeHtml(r.questionText) + '</strong><div class="leader">' +
+            r.totalResponses + ' responses' +
+            (leader ? ' &middot; leading: ' + escapeHtml(leader) : ' &middot; No responses yet') +
+            '</div></div><span>&rarr;</span>';
+          div.addEventListener('click', () => showResultDetail(r.questionId, r.questionText));
+          list.appendChild(div);
+        }
+      } catch (e) {
+        console.error('Results load failed:', e);
+      }
+    }
+
+    async function showResultDetail(questionId, questionText) {
+      document.getElementById('results-overview').classList.add('hidden');
+      const detail = document.getElementById('results-detail');
+      detail.classList.remove('hidden');
+      detail.innerHTML = '<span class="back-link" id="results-back">&larr; Back to overview</span><div class="card"><h2>' + escapeHtml(questionText) + '</h2><div id="detail-bars"></div></div>';
+
+      document.getElementById('results-back').addEventListener('click', loadResults);
+
+      try {
+        const data = await apiResultsGet('/results/' + questionId);
+        const barsDiv = document.getElementById('detail-bars');
+        barsDiv.innerHTML = '';
+        const maxCount = data.tallies.length > 0 ? data.tallies[0].count : 0;
+
+        let shown = 0;
+        for (const t of data.tallies) {
+          if (t.count === 0) break;
+          shown++;
+          const row = document.createElement('div');
+          row.className = 'result-detail-bar';
+          const barWidth = maxCount > 0 ? (t.count / maxCount) * 100 : 0;
+          row.innerHTML = '<span class="label">' + escapeHtml(t.name) + '</span>' +
+            '<span class="bar" style="width:' + barWidth + '%"></span>' +
+            '<span class="stat">' + t.count + ' (' + t.percent + '%)</span>';
+          barsDiv.appendChild(row);
+        }
+
+        const zeroCount = data.tallies.length - shown;
+        if (zeroCount > 0) {
+          const collapse = document.createElement('div');
+          collapse.className = 'zero-collapse';
+          collapse.textContent = '+ ' + zeroCount + ' others with 0 votes';
+          barsDiv.appendChild(collapse);
+        }
+      } catch (e) {
+        console.error('Detail load failed:', e);
+      }
+    }
+
+    // Export CSV
+    async function exportCSV() {
+      try {
+        const r = await fetch(API + '/export', { headers: { 'X-Admin-Key': ADMIN_TOKEN } });
+        const blob = await r.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'verdict-results.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch (e) {
+        console.error('Export failed:', e);
+      }
+    }
+
+    // Copy voter link
+    function copyVoterLink() {
+      const url = window.location.origin + '/';
+      navigator.clipboard.writeText(url).then(() => {
+        const toast = document.createElement('div');
+        toast.className = 'copied-toast';
+        toast.textContent = 'Copied!';
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2000);
+      });
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>

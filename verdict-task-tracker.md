@@ -45,33 +45,33 @@ This file is the single source of truth for build progress. It works alongside `
 
 | ID  | Story                            | Depends on | Status      | Notes |
 | --- | -------------------------------- | ---------- | ----------- | ----- |
-| D0  | Welcome screen                   | A3         | In Progress |       |
-| D1  | Static HTML shell + CSS baseline | A3         | In Progress |       |
-| D2  | Fetch and render question set    | C1, D1     | In Progress |       |
-| D3  | Render a single question view    | D2         | In Progress |       |
-| D4  | Selecting an option              | D3, C3     | In Progress |       |
-| D5  | Back / Next navigation           | D3, C4     | In Progress |       |
-| D6  | Progress bar                     | D3         | In Progress |       |
-| D7  | Quick-jump navigation            | D2, D5     | In Progress |       |
-| D8  | Completion screen                | D5         | In Progress |       |
-| D9  | Name filter for the options grid | D3         | In Progress |       |
-| D10 | Keyboard shortcuts               | D4, D5     | In Progress |       |
+| D0  | Welcome screen                   | A3         | Done        |       |
+| D1  | Static HTML shell + CSS baseline | A3         | Done        |       |
+| D2  | Fetch and render question set    | C1, D1     | Done        |       |
+| D3  | Render a single question view    | D2         | Done        |       |
+| D4  | Selecting an option              | D3, C3     | Done        |       |
+| D5  | Back / Next navigation           | D3, C4     | Done        |       |
+| D6  | Progress bar                     | D3         | Done        |       |
+| D7  | Quick-jump navigation            | D2, D5     | Done        |       |
+| D8  | Completion screen                | D5         | Done        |       |
+| D9  | Name filter for the options grid | D3         | Done        |       |
+| D10 | Keyboard shortcuts               | D4, D5     | Done        |       |
 
 ## Epic E — Visual Polish
 
-| ID  | Story                                    | Depends on | Status      | Notes |
-| --- | ---------------------------------------- | ---------- | ----------- | ----- |
-| E1  | Responsive layout pass                   | D1–D8      | Not Started |       |
-| E2  | Transition animations                    | D5         | Not Started |       |
-| E3  | Accent color & typography pass           | D1         | Not Started |       |
-| E4  | Deterministic avatar initials on options | D3         | Not Started |       |
-| E5  | Milestone progress toasts                | D6         | Not Started |       |
+| ID  | Story                                    | Depends on | Status | Notes |
+| --- | ---------------------------------------- | ---------- | ------ | ----- |
+| E1  | Responsive layout pass                   | D1–D8      | Done   | Built inline with D. Grid reflows 3→2→1 col, 44px+ touch targets |
+| E2  | Transition animations                    | D5         | Done   | 150ms fade on question change (see question-card.fade-out) |
+| E3  | Accent color & typography pass           | D1         | Done   | #6366f1 accent, system font stack |
+| E4  | Deterministic avatar initials on options | D3         | Done   | getInitials + getAvatarColor hash in app.js |
+| E5  | Milestone progress toasts                | D6         | Done   | checkMilestones in app.js, toast at 50% and 90%
 
 ## Epic F — Admin Capability
 
 | ID  | Story                               | Depends on | Status      | Notes |
 | --- | ----------------------------------- | ---------- | ----------- | ----- |
-| F0  | Generate and store the admin secret | None       | Not Started |       |
+| F0  | Generate and store the admin secret | None       | In Progress |       |
 | F1  | Secret-URL admin page route         | F0, A3     | Not Started |       |
 | F2  | Admin API auth middleware           | F0         | Not Started |       |
 | F3  | Admin endpoints for participants    | F2, B3     | Not Started |       |

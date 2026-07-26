@@ -2,6 +2,13 @@ const express = require('express');
 const router = express.Router();
 
 module.exports = function(db) {
+  function requireAdmin(req, res, next) {
+    const key = req.get('X-Admin-Key');
+    if (!key || key !== process.env.ADMIN_SECRET) {
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
+    next();
+  }
   router.get('/questions', (req, res) => {
     const questions = db.getActiveQuestions();
     const participants = db.getActiveParticipants();
@@ -35,6 +42,19 @@ module.exports = function(db) {
 
     db.setVoterProgress(voterId, index);
     res.json({ ok: true });
+  });
+
+  router.get('/results', requireAdmin, (req, res) => {
+    const results = db.getAllTallies();
+    res.json({ results });
+  });
+
+  router.get('/results/:questionId', requireAdmin, (req, res) => {
+    const questionId = parseInt(req.params.questionId);
+    const q = db.queryOne('SELECT text FROM questions WHERE id = ?', [questionId]);
+    if (!q) return res.status(404).json({ error: 'Question not found' });
+    const tally = db.getTallyForQuestion(questionId);
+    res.json({ questionText: q.text, ...tally });
   });
 
   return router;
