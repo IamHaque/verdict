@@ -18,84 +18,132 @@ This file is the single source of truth for build progress. It works alongside `
 
 ## Epic A — Project Scaffolding
 
-| ID  | Story                                         | Depends on | Status      | Notes |
-| --- | --------------------------------------------- | ---------- | ----------- | ----- |
-| A1  | Initialize project repository                 | None       | Done        |       |
-| A2  | Install and configure core dependencies       | A1         | Done        |       |
-| A3  | Basic Express server that serves static files | A2         | Done        |       |
+| ID  | Story                                         | Depends on | Status | Notes |
+| --- | --------------------------------------------- | ---------- | ------ | ----- |
+| A1  | Initialize project repository                 | None       | Done   |       |
+| A2  | Install and configure core dependencies       | A1         | Done   |       |
+| A3  | Basic Express server that serves static files | A2         | Done   |       |
 
 ## Epic B — Database Layer
 
-| ID  | Story                                              | Depends on | Status      | Notes |
-| --- | -------------------------------------------------- | ---------- | ----------- | ----- |
-| B1  | Create SQLite schema                               | A2         | Done        |       |
-| B2  | Seed script for initial participants and questions | B1         | Done        |       |
-| B3  | Database access module                             | B1         | Done        |       |
+| ID  | Story                                              | Depends on | Status | Notes |
+| --- | -------------------------------------------------- | ---------- | ------ | ----- |
+| B1  | Create SQLite schema                               | A2         | Done   |       |
+| B2  | Seed script for initial participants and questions | B1         | Done   |       |
+| B3  | Database access module                             | B1         | Done   |       |
 
 ## Epic C — Public API
 
-| ID  | Story                        | Depends on | Status      | Notes |
-| --- | ---------------------------- | ---------- | ----------- | ----- |
-| C1  | `GET /api/questions`         | B3, A3     | Done        |       |
-| C2  | `GET /api/progress/:voterId` | B3, A3     | Done        |       |
-| C3  | `POST /api/answer`           | B3, A3     | Done        |       |
-| C4  | `POST /api/progress`         | B3, A3     | Done        |       |
+| ID  | Story                        | Depends on | Status | Notes |
+| --- | ---------------------------- | ---------- | ------ | ----- |
+| C1  | `GET /api/questions`         | B3, A3     | Done   |       |
+| C2  | `GET /api/progress/:voterId` | B3, A3     | Done   |       |
+| C3  | `POST /api/answer`           | B3, A3     | Done   |       |
+| C4  | `POST /api/progress`         | B3, A3     | Done   |       |
 
 ## Epic D — Frontend Core Flow
 
-| ID  | Story                            | Depends on | Status      | Notes |
-| --- | -------------------------------- | ---------- | ----------- | ----- |
-| D0  | Welcome screen                   | A3         | Done        |       |
-| D1  | Static HTML shell + CSS baseline | A3         | Done        |       |
-| D2  | Fetch and render question set    | C1, D1     | Done        |       |
-| D3  | Render a single question view    | D2         | Done        |       |
-| D4  | Selecting an option              | D3, C3     | Done        |       |
-| D5  | Back / Next navigation           | D3, C4     | Done        |       |
-| D6  | Progress bar                     | D3         | Done        |       |
-| D7  | Quick-jump navigation            | D2, D5     | Done        |       |
-| D8  | Completion screen                | D5         | Done        |       |
-| D9  | Name filter for the options grid | D3         | Done        |       |
-| D10 | Keyboard shortcuts               | D4, D5     | Done        |       |
+| ID  | Story                            | Depends on | Status | Notes |
+| --- | -------------------------------- | ---------- | ------ | ----- |
+| D0  | Welcome screen                   | A3         | Done   |       |
+| D1  | Static HTML shell + CSS baseline | A3         | Done   |       |
+| D2  | Fetch and render question set    | C1, D1     | Done   |       |
+| D3  | Render a single question view    | D2         | Done   |       |
+| D4  | Selecting an option              | D3, C3     | Done   |       |
+| D5  | Back / Next navigation           | D3, C4     | Done   |       |
+| D6  | Progress bar                     | D3         | Done   |       |
+| D7  | Quick-jump navigation            | D2, D5     | Done   |       |
+| D8  | Completion screen                | D5         | Done   |       |
+| D9  | Name filter for the options grid | D3         | Done   |       |
+| D10 | Keyboard shortcuts               | D4, D5     | Done   |       |
 
 ## Epic E — Visual Polish
 
-| ID  | Story                                    | Depends on | Status | Notes |
-| --- | ---------------------------------------- | ---------- | ------ | ----- |
+| ID  | Story                                    | Depends on | Status | Notes                                                            |
+| --- | ---------------------------------------- | ---------- | ------ | ---------------------------------------------------------------- |
 | E1  | Responsive layout pass                   | D1–D8      | Done   | Built inline with D. Grid reflows 3→2→1 col, 44px+ touch targets |
-| E2  | Transition animations                    | D5         | Done   | 150ms fade on question change (see question-card.fade-out) |
-| E3  | Accent color & typography pass           | D1         | Done   | #6366f1 accent, system font stack |
-| E4  | Deterministic avatar initials on options | D3         | Done   | getInitials + getAvatarColor hash in app.js |
-| E5  | Milestone progress toasts                | D6         | Done   | checkMilestones in app.js, toast at 50% and 90%
+| E2  | Transition animations                    | D5         | Done   | 150ms fade on question change (see question-card.fade-out)       |
+| E3  | Accent color & typography pass           | D1         | Done   | #6366f1 accent, system font stack                                |
+| E4  | Deterministic avatar initials on options | D3         | Done   | getInitials + getAvatarColor hash in app.js                      |
+| E5  | Milestone progress toasts                | D6         | Done   | checkMilestones in app.js, toast at 50% and 90%                  |
 
 ## Epic F — Admin Capability
 
-| ID  | Story                               | Depends on | Status      | Notes |
-| --- | ----------------------------------- | ---------- | ----------- | ----- |
-| F0  | Generate and store the admin secret | None       | Done        |       |
-| F1  | Secret-URL admin page route         | F0, A3     | Done        |       |
-| F2  | Admin API auth middleware           | F0         | Done        |       |
-| F3  | Admin endpoints for participants    | F2, B3     | Done        |       |
-| F4  | Admin endpoints for questions       | F2, B3     | Done        |       |
-| F5  | Admin panel UI — manage tab         | F1, F3, F4 | Done        |       |
-| F6  | Admin dashboard home screen         | F5, G1     | Done        | Dashboard tab with stat row, completion, activity feed, quick actions |
+| ID  | Story                               | Depends on | Status | Notes                                                                 |
+| --- | ----------------------------------- | ---------- | ------ | --------------------------------------------------------------------- |
+| F0  | Generate and store the admin secret | None       | Done   |                                                                       |
+| F1  | Secret-URL admin page route         | F0, A3     | Done   |                                                                       |
+| F2  | Admin API auth middleware           | F0         | Done   |                                                                       |
+| F3  | Admin endpoints for participants    | F2, B3     | Done   |                                                                       |
+| F4  | Admin endpoints for questions       | F2, B3     | Done   |                                                                       |
+| F5  | Admin panel UI — manage tab         | F1, F3, F4 | Done   |                                                                       |
+| F6  | Admin dashboard home screen         | F5, G1     | Done   | Dashboard tab with stat row, completion, activity feed, quick actions |
 
 ## Epic G — Results Viewing (Required)
 
-| ID  | Story                                                           | Depends on | Status      | Notes |
-| --- | --------------------------------------------------------------- | ---------- | ----------- | ----- |
-| G1  | `GET /api/results/:questionId` and `GET /api/results` endpoints | B3, F2     | Done        |       |
-| G2  | Results overview screen                                         | G1, F1     | Done        | Results tab with per-question summary row |
-| G3  | Results detail view (per-question breakdown)                    | G1         | Done        | Bar chart per participant, zero-vote collapse |
-| G4  | CSV export of results                                           | G1, F2     | Done        | Export button in dashboard + results tab |
+| ID  | Story                                                           | Depends on | Status | Notes                                         |
+| --- | --------------------------------------------------------------- | ---------- | ------ | --------------------------------------------- |
+| G1  | `GET /api/results/:questionId` and `GET /api/results` endpoints | B3, F2     | Done   |                                               |
+| G2  | Results overview screen                                         | G1, F1     | Done   | Results tab with per-question summary row     |
+| G3  | Results detail view (per-question breakdown)                    | G1         | Done   | Bar chart per participant, zero-vote collapse |
+| G4  | CSV export of results                                           | G1, F2     | Done   | Export button in dashboard + results tab      |
 
 ## Epic H — Deployment
 
-| ID  | Story                                         | Depends on | Status      | Notes |
-| --- | --------------------------------------------- | ---------- | ----------- | ----- |
-| H1  | Environment configuration                     | A3, F0     | Done        | dotenv loads .env, PORT and ADMIN_SECRET respected |
-| H2  | Process management setup                      | H1         | Done        | Documented in DEPLOY.md |
-| H3  | Reverse proxy + HTTPS (Nginx + Let's Encrypt) | H2         | Done        | Nginx proxy config + certbot in DEPLOY.md |
-| H4  | Backup routine                                | H2         | Done        | Cron backup example in DEPLOY.md |
+| ID  | Story                                         | Depends on | Status | Notes                                              |
+| --- | --------------------------------------------- | ---------- | ------ | -------------------------------------------------- |
+| H1  | Environment configuration                     | A3, F0     | Done   | dotenv loads .env, PORT and ADMIN_SECRET respected |
+| H2  | Process management setup                      | H1         | Done   | Documented in DEPLOY.md                            |
+| H3  | Reverse proxy + HTTPS (Nginx + Let's Encrypt) | H2         | Done   | Nginx proxy config + certbot in DEPLOY.md          |
+| H4  | Backup routine                                | H2         | Done   | Cron backup example in DEPLOY.md                   |
+
+## Epic I — Bug Fixes (v2)
+
+| ID  | Story                                             | Depends on | Status      | Notes |
+| --- | ------------------------------------------------- | ---------- | ----------- | ----- |
+| I1  | Fix Results tab overview/detail visibility toggle | G2, G3     | Done        | Added `.hidden { display: none; }` to admin.html `<style>` block |
+
+## Epic J — Mobile-First & Visual Redesign (v2)
+
+| ID  | Story                                                 | Depends on | Status      | Notes                                                            |
+| --- | ----------------------------------------------------- | ---------- | ----------- | ---------------------------------------------------------------- |
+| J1  | Sticky bottom action bar (voter site)                 | D5         | Not Started |                                                                  |
+| J2  | Sticky top progress bar                               | D6         | Not Started |                                                                  |
+| J3  | Replace hover-reliant states with tap/active feedback | D4         | Not Started |                                                                  |
+| J4  | Visual identity refresh                               | E3         | Not Started | **Superseded — implement Epic M (M0–M2) instead of this story.** |
+| J5  | Single-column options by default on phones            | D3, E1     | Not Started |                                                                  |
+
+## Epic K — Multi-Board Support (v2)
+
+| ID  | Story                                              | Depends on | Status      | Notes |
+| --- | -------------------------------------------------- | ---------- | ----------- | ----- |
+| K1  | Boards table + data migration                      | B1         | Not Started |       |
+| K2  | Admin endpoints: list & create boards              | K1, F2     | Not Started |       |
+| K3  | Scope existing admin endpoints to a board          | K1, K2     | Not Started |       |
+| K4  | Board-scoped public voter site                     | K1, C1–C4  | Not Started |       |
+| K5  | Admin panel: Boards list as the new top-level view | K2, F6     | Not Started |       |
+
+## Epic L — Deployment: VPS + Container-Portable Packaging (v2)
+
+| ID  | Story                                  | Depends on     | Status      | Notes |
+| --- | -------------------------------------- | -------------- | ----------- | ----- |
+| L1  | Dockerfile                             | A2, B1         | Not Started |       |
+| L2  | docker-compose with a persisted volume | L1             | Not Started |       |
+| L3  | Updated DEPLOY.md covering both paths  | L2, H2, H3, H4 | Not Started |       |
+
+## Epic M — Full UI/UX Redesign (v2)
+
+| ID  | Story                                                     | Depends on     | Status      | Notes                                                       |
+| --- | --------------------------------------------------------- | -------------- | ----------- | ----------------------------------------------------------- |
+| M0  | Design system foundation                                  | None           | Not Started |                                                             |
+| M1  | Redesign the voter-facing flow shell                      | M0, J1, J2, J5 | Not Started |                                                             |
+| M2  | Selection & completion micro-interactions ("the verdict") | M1             | Not Started |                                                             |
+| M3  | Redesign the admin panel to match                         | M0, K5         | Not Started |                                                             |
+| M4  | Empty states                                              | M3, K5, F5     | Not Started |                                                             |
+| M5  | Loading states                                            | M1, M3         | Not Started |                                                             |
+| M6  | Error / edge states                                       | M1, K4, F1     | Not Started |                                                             |
+| M7  | Iconography & wordmark                                    | M0             | Not Started |                                                             |
+| M8  | Dark mode (optional)                                      | M0, M1, M3     | Not Started | Lower priority — build last, skippable if time-constrained. |
 
 ---
 
@@ -103,6 +151,6 @@ This file is the single source of truth for build progress. It works alongside `
 
 _(The agent should keep this section updated to whatever story/stories are actively in progress, so anyone opening this file can see the current state in one glance without reading the whole table.)_
 
-**Status:** All epics complete.
-**Currently working on:** —
-**Next up:** —
+**Status:** v1 (Epics A–H) complete and deployed. Starting v2: bug fix, multi-board support, full UI/UX redesign, deployment update (Sections 12–13 of `verdict-spec.md`).
+**Currently working on:** Epic K — multi-board data model and API
+**Next up:** K1 (boards table + data migration) → K2 (admin endpoints: list & create boards) → K3 (scope existing endpoints) → K4 (board-scoped voter site) → K5 (admin Boards list) → Epic M → Epic J remaining → Epic L

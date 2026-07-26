@@ -619,3 +619,275 @@ This project is meant to be built with **minimal back-and-forth** with the produ
 - A commit should leave the app in a working state (server starts, no broken imports) — don't commit half-finished code that breaks the app, even mid-story; break the story into smaller committable steps if needed.
 - After each **epic** completes, update `TASK_TRACKER.md`'s "Current Focus" section and make one additional commit if the tracker update itself wasn't already folded into the last story's commit.
 - Never force-push or rewrite history on shared/pushed branches. Regular sequential commits on the working branch are sufficient — no need for squashing or rebasing workflows for a project this size.
+
+## 12. Version 2 — Review Findings, Mobile-First Redesign, Multi-Board Support, Deployment Update
+
+This section was added after reviewing the actual implementation at `github.com/IamHaque/verdict`. It supersedes nothing above — Epics A–H remain accurate for what's already built — but adds required fixes and new capability on top of it. Treat these as new epics to build in the existing repo, in the order presented, same Given/When/Then / commit discipline as Section 11.
+
+### Confirmed review findings
+
+- **Bug:** `views/admin.html` toggles a `hidden` class via JS (`classList.add('hidden')`/`remove('hidden')`) on the Results overview/detail containers, but its `<style>` block never defines `.hidden { display: none; }` (unlike `public/styles.css`, which does). Result: clicking into a question's detail loads the data but never visually swaps the view. Fixed in Epic I.
+- **Mobile UX gap:** the Back/Next nav sits in normal document flow after the options grid rather than fixed to the viewport, so on a 15+-option question the voter must scroll past every option to reach "Next," every single question. The progress bar isn't sticky either. Addressed in Epic J.
+- **Visual identity:** one flat indigo accent on white cards, system fonts, hover-only interaction states (which don't serve touch well) — reads as a generic admin template rather than something with character. Addressed in Epic J.
+- **Architecture gap:** the current data model supports exactly one global set of participants/questions — there's no way for the admin to run more than one distinct question board (e.g. one for a friend group, a separate one for a work team), each with its own participants, questions, stats, and shareable link. Addressed in Epic K.
+- **Deployment:** current `DEPLOY.md` only documents bare-VPS + pm2 + Nginx. Adding a container-based path makes the app portable across any host that runs Docker, in addition to the existing VPS path. Addressed in Epic L.
+- **Non-blocking note:** `DECISIONS.md` shows `better-sqlite3` was swapped for `sql.js` because native compilation wasn't available in the build sandbox. It persists correctly (writes to disk after every mutation), so there's no data-loss risk — just marginally less efficient than a native driver. Not required to change; Epic L1 notes it as an optional revert since a Docker build environment can always compile native dependencies.
+
+---
+
+### Epic I — Bug Fixes
+
+**I1. Fix Results tab overview/detail visibility toggle**
+
+- Depends on: G2, G3
+- Description: Add `.hidden { display: none; }` to the `<style>` block in `views/admin.html`, matching the convention already used in `public/styles.css`.
+- Acceptance criteria:
+  - Given the admin is on the Results tab overview, when they click a question row, then the overview is visually hidden and the detail view becomes visible — not both shown at once.
+  - Given the admin is viewing a question's detail, when they click "Back to overview," then the detail view is hidden and the overview reappears.
+
+---
+
+### Epic J — Mobile-First & Visual Redesign
+
+**J1. Sticky bottom action bar (voter site)**
+
+- Depends on: D5
+- Description: Move the Back/Next nav row into a bar fixed to the bottom of the viewport (`position: fixed; bottom: 0`), respecting iOS safe-area insets (`padding-bottom: env(safe-area-inset-bottom)`), so it's reachable without scrolling regardless of option count. Add bottom padding to the scrollable content area equal to the bar's height so options are never obscured behind it.
+- Acceptance criteria:
+  - Given a question with 15 options on a 375px-wide viewport, when the voter scrolls to the bottom of the options list, then the Next button is still visible and tappable without further scrolling.
+  - Given the fixed bar is showing, when content scrolls behind it, then no option button is ever hidden underneath it.
+
+**J2. Sticky top progress bar**
+
+- Depends on: D6
+- Description: Make the progress bar container `position: sticky; top: 0` with a solid background so it stays visible while scrolling through a long options list.
+- Acceptance criteria:
+  - Given the voter has scrolled partway down a long options list, when the scroll position changes, then the progress bar and "Question X of N" label remain visible at the top at all times.
+
+**J3. Replace hover-reliant states with tap/active feedback**
+
+- Depends on: D4
+- Description: Audit all interactive elements (option buttons, nav buttons, jump dots) and add a clear `:active` state distinct from `:hover`, so touch users get immediate visual feedback on tap. Ensure no lingering hover-style highlight sticks after a tap on touch browsers.
+- Acceptance criteria:
+  - Given a touch device, when an option button is tapped, then it visibly responds (e.g. brief scale/color change) on the tap itself, not only after the network round-trip completes.
+  - Given a button is tapped and released on a touch device, then no lingering hover-style highlight remains stuck on it.
+
+**J4. Visual identity refresh**
+
+- Status note: **superseded by Epic M (Section 13)** — a fuller design system and redesign replaces this story's scope. Skip this story and implement M0–M2 instead.
+- Depends on: E3
+- Description: ~~Move beyond a single flat accent on white cards...~~ See Epic M.
+- Acceptance criteria: See Epic M.
+
+**J5. Single-column options by default on phones**
+
+- Depends on: D3, E1
+- Description: Widen the breakpoint at which the options grid drops to a single column — most phones under ~600px width should show one option per row (full width, larger touch target, easier to read) rather than 2 columns.
+- Acceptance criteria:
+  - Given a 390px-wide viewport, when a question with 15 options renders, then options appear in a single column, not two.
+
+---
+
+### Epic K — Multi-Board Support
+
+_Scope decision:_ boards are managed under the **same single admin secret** (not separate per-admin secrets) — one admin can create and manage any number of distinct boards, each with its own participants, questions, stats, and public link. This satisfies "different questionnaires, not just one question set" without the added complexity of a full multi-tenant account system; if fully separate admins (each unable to see the others' boards) is genuinely needed later, that's a bounded future extension (an `admin_accounts` table with per-account secrets) and not required now.
+
+**K1. Boards table + data migration**
+
+- Depends on: B1
+- Description: Add a `boards` table (`id, name, slug UNIQUE, created_at, active`). Add `board_id INTEGER NOT NULL REFERENCES boards(id)` to `participants`, `questions`, and `voter_progress` (composite key becomes `(voter_id, board_id)`). Write a one-time migration: if no boards exist yet, create a single default board and assign all existing participants/questions/voter_progress rows to it, so any already-shared voter link and existing data keep working.
+- Acceptance criteria:
+  - Given an existing database with participants/questions/responses from before this change, when the migration runs, then a default board is created and all existing rows are assigned to it, with row counts unchanged.
+  - Given a fresh database with no prior data, when initialized, then no default board is auto-created — only created when the admin explicitly adds one.
+
+**K2. Admin endpoints: list & create boards**
+
+- Depends on: K1, F2
+- Description: `GET /api/admin/boards` (list all boards with name, slug, question count, participant count, total responses) and `POST /api/admin/boards` (`{ name }`, auto-generates a unique URL-safe slug from the name, with a disambiguating suffix on collision).
+- Acceptance criteria:
+  - Given the admin POSTs `{name: "Friend Group Poll"}`, when the board is created, then a new row appears in `boards` with a unique slug derived from the name.
+  - Given two boards would generate the same slug, when the second is created, then a suffix is appended so both remain unique.
+
+**K3. Scope existing admin endpoints to a board**
+
+- Depends on: K1, K2
+- Description: Update `/api/admin/participants`, `/api/admin/questions`, `/api/admin/dashboard`, `/api/admin/results*`, `/api/admin/export` to be nested under a board, e.g. `/api/admin/boards/:boardId/participants`, and filter all queries by that `boardId`.
+- Acceptance criteria:
+  - Given two boards each with their own participants, when `/api/admin/boards/1/participants` is called, then only board 1's participants are returned.
+  - Given a request specifies an invalid or missing `boardId`, when received, then the server responds with a clear 404.
+
+**K4. Board-scoped public voter site**
+
+- Depends on: K1, C1–C4
+- Description: Replace the unscoped public routes with board-scoped ones: `GET /vote/:slug` serves the voter SPA; `GET /api/board/:slug/questions`, `GET /api/board/:slug/progress/:voterId`, `POST /api/board/:slug/answer`, `POST /api/board/:slug/progress`. The `localStorage` voterId key becomes namespaced per board (e.g. `voterId:<slug>`) so one browser can hold independent progress across multiple boards.
+- Acceptance criteria:
+  - Given two different board slugs, when a voter completes board A, then their progress on board B (visited separately) is entirely independent.
+  - Given the old bare `/` route is visited after this change, when handled, then it redirects to the default migrated board's `/vote/:slug` (from K1) rather than 404ing, so any link already shared in the group chat keeps working.
+
+**K5. Admin panel: Boards list as the new top-level view**
+
+- Depends on: K2, F6
+- Description: Add a "Boards" screen shown first when the admin opens their secret URL, above the existing Dashboard/Manage/Results tabs. Lists every board with name, question/participant counts, and total responses, plus a "+ New board" action. Clicking a board opens the existing Dashboard/Manage/Results tabs scoped to it, with a "‹ All boards" link back and a "Copy voter link" action using that board's own `/vote/:slug`.
+- Acceptance criteria:
+  - Given the admin has 3 boards, when the secret URL is opened, then all 3 are listed with their own stats before any single board's detail view shows.
+  - Given the admin is inside a board's view, when they click "‹ All boards," then they return to the Boards list without a full page reload.
+  - Given the admin clicks "Copy voter link" from inside a specific board, when clicked, then the copied URL is that board's own `/vote/:slug`, not a generic one.
+
+---
+
+### Epic L — Deployment: VPS + Container-Portable Packaging
+
+**L1. Dockerfile**
+
+- Depends on: A2, B1
+- Description: Add a `Dockerfile`: minimal Node base image, install dependencies, copy the app, run `db/init.js` on first boot if the DB file doesn't exist, start the server. Add `.dockerignore` excluding `node_modules`, `.git`, `*.db`. (Optional, non-blocking: since a Docker build environment can always compile native dependencies, this is a reasonable point to revert `sql.js` back to `better-sqlite3` for better performance — not required, purely an option.)
+- Acceptance criteria:
+  - Given the Dockerfile, when `docker build` is run, then it completes successfully and produces a runnable image.
+  - Given the built image, when run with `PORT` and `ADMIN_SECRET` env vars supplied, then the app is reachable on the mapped port with the admin panel accessible via the configured secret.
+
+**L2. docker-compose with a persisted volume**
+
+- Depends on: L1
+- Description: Add `docker-compose.yml` mapping a host volume to the container's `db/` directory (so the SQLite file survives container recreation), mapping the configured port, and reading `PORT`/`ADMIN_SECRET` from a `.env` file via `env_file`.
+- Acceptance criteria:
+  - Given `docker compose up -d` with a valid `.env`, when the container starts, then the app is reachable and the database file appears at the mounted host path.
+  - Given the container is stopped and recreated (`docker compose down && docker compose up -d`), when it restarts, then previously stored data is still present, proving the volume persisted it.
+
+**L3. Updated DEPLOY.md covering both paths**
+
+- Depends on: L2, H2, H3, H4
+- Description: Rewrite `DEPLOY.md` to present two clearly separated paths: (a) the existing bare-VPS + pm2 + Nginx approach (keep as-is), and (b) the new Docker/Compose approach for a portable, host-agnostic deployment — both still fronted by Nginx + certbot for HTTPS, since that part is identical either way.
+- Acceptance criteria:
+  - Given a fresh VPS, when either documented path is followed in order, then the app ends up reachable over HTTPS via the domain, with data persisted across restarts.
+
+### Suggested build order for Version 2
+
+1. Epic I (bug fix) — trivial, do first.
+2. Epic K (multi-board) — foundational data/API change; everything in J can technically proceed in parallel since it's presentation-only, but doing K's data-layer stories (K1–K4) before heavy frontend polish avoids re-touching the same files twice.
+3. Epic J (mobile-first & visual redesign) — apply once K's board-scoped routes are in place, so the redesigned frontend is built against the final API shape.
+4. Epic L (deployment) — last, once the app's final feature set (multi-board + redesign) is stable.
+
+---
+
+## 13. Version 2 Continued — Full UI/UX Redesign (Epic M)
+
+### Product rationale
+
+Right now Verdict works, but it looks like an unstyled admin template — one indigo accent, system fonts, flat white cards. Nothing about it says "Verdict." Since this app is inherently a little playful (it exists to answer "who's most likely to..." among friends), the visual identity should carry some of that personality, not read like an internal tools dashboard.
+
+**Direction:** lean into the name. "Verdict" suggests a lighthearted courtroom/judgment framing — casting a vote _is_ rendering a verdict. That gives us a natural, ownable visual language (ink, paper, a wax-seal gold, a stamp/gavel motif for the "select an answer" moment) instead of a generic SaaS blue. It's a small amount of theming, applied consistently, not a gimmick layered on top — every screen (voter and admin) should feel like it belongs to the same product.
+
+This epic defines the design system once (M0) and then applies it everywhere: the voter flow (M1–M2), the admin panel (M3), and the states that currently don't have any real design at all — empty, loading, and error states (M4–M6) — plus a small identity/iconography pass (M7) and an optional dark mode (M8).
+
+**This supersedes J4** (the earlier "visual identity refresh" story) — implement M0–M2 instead of J4. J1/J2/J3/J5 (sticky nav, sticky progress bar, tap states, single-column mobile) remain as-is; they're structural/mechanical fixes this epic builds its visual polish on top of, not in conflict with it.
+
+---
+
+### M0. Design system foundation
+
+- Depends on: None (can start immediately, in parallel with Epic K)
+- Description: Create a `DESIGN.md` at the project root documenting the design tokens below, and implement them as CSS custom properties shared across `public/styles.css` and `views/admin.html` (extract admin's inline `<style>` tokens to match the same `:root` values, so both surfaces draw from one source of truth). No design decisions should be improvised ad hoc in later stories — everything traces back to this file.
+
+**Color palette:**
+
+| Token          | Value     | Use                                                              |
+| -------------- | --------- | ---------------------------------------------------------------- |
+| `--ink`        | `#1C2536` | Primary text, dark surfaces, header background                   |
+| `--paper`      | `#FAF7F0` | Page background (warm off-white, not cold gray)                  |
+| `--card`       | `#FFFFFF` | Card surfaces                                                    |
+| `--gold`       | `#C89B3C` | Primary accent — selected states, primary buttons, progress fill |
+| `--gold-hover` | `#B5872E` | Hover/active state of the above                                  |
+| `--gold-light` | `#F5EAD1` | Light accent background (selected option fill, badges)           |
+| `--muted`      | `#6B7280` | Secondary text                                                   |
+| `--border`     | `#E5E0D5` | Borders, dividers (warm-toned, not cool gray)                    |
+| `--success`    | `#2F7A4F` | Completion/confirmation states                                   |
+
+**Typography:**
+
+- Display/heading font (question text, screen titles, the "Verdict" wordmark): **Fraunces** (Google Fonts, variable serif — has real character without being stuffy). Fallback stack: `Georgia, 'Times New Roman', serif`.
+- Body/UI font (buttons, labels, option names, admin panel chrome): **Inter** (Google Fonts). Fallback stack: the existing system font stack.
+- Loaded via a single Google Fonts `<link>` — no build step required.
+
+**Motion:**
+
+- Standard interaction transitions: 150–200ms ease-out.
+- Screen-level transitions (question-to-question): 250–300ms.
+- Selection feedback ("stamp" animation, see M2): ~250ms with a slight overshoot (`cubic-bezier(0.34, 1.56, 0.64, 1)`), evoking a stamp landing rather than a linear fade.
+
+**Iconography:** a small set of hand-drawn inline SVGs (not an external icon library dependency) — a gavel mark for the wordmark, a checkmark-in-a-stamp shape for selection/completion, simple line icons for empty states (see M7).
+
+- Acceptance criteria:
+  - Given `DESIGN.md`, when inspected, then it lists every token above with its exact value and where it's used.
+  - Given `public/styles.css` and `views/admin.html`, when their `:root` variables are compared, then both define identical values for every shared token (single source of truth, no drift between voter site and admin panel).
+  - Given the Google Fonts link is added, when the page loads, then Fraunces renders on question text/headings and Inter renders on body/UI text, with the documented fallback stacks applying correctly if the font fails to load.
+
+### M1. Redesign the voter-facing flow shell
+
+- Depends on: M0, J1, J2, J5
+- Description: Re-skin the welcome screen, question card, options grid, and nav bar using M0's tokens: `--paper` background, `--card` surfaces with a slightly warmer shadow, question text set in Fraunces at a larger, more confident size than the current 1.25rem, `--gold`/`--gold-light` for the selected-option state (replacing the current indigo), and the sticky bottom nav bar (from J1) styled as a solid `--ink` bar with a `--gold` primary "Next" button so it reads as a clear, grounded action zone rather than floating chrome.
+- Acceptance criteria:
+  - Given any voter screen (welcome, question, completion), when inspected, then no indigo (`#6366f1`) or prior generic tokens remain — all colors trace to M0's palette.
+  - Given a question is displayed, when compared to the current implementation, then the question text is visually the clear focal point of the screen (larger, serif, more prominent than surrounding UI chrome).
+  - Given the redesign is applied, when checked against E1 (responsive) and J1/J2/J3/J5 (mobile mechanics), then none of those requirements regress.
+
+### M2. Selection & completion micro-interactions ("the verdict")
+
+- Depends on: M1
+- Description: Replace the current plain highlight-on-select with a brief "stamp" animation — on tap, the chosen option's border/fill animates in with the overshoot easing from M0, evoking a stamp landing rather than a static color swap. Redesign the completion screen around the "verdict" framing: heading copy becomes something like "The verdict is in," using the stamp/checkmark icon from M0 in `--gold`/`--success` rather than the current generic green circle, with the same understated-not-overdone principle from Section 6 (one clear animated beat, not a confetti burst).
+- Acceptance criteria:
+  - Given a voter taps an option, when the tap registers, then the stamp animation plays once on that option (not on previously selected options), completing within roughly 250ms.
+  - Given the voter reaches the completion screen, when it renders, then it uses the redesigned copy and icon rather than the current plain checkmark-in-a-circle.
+  - Given the same completion screen is revisited (e.g. reopening a completed board's link), when it renders, then the animation plays once per visit, not repeatedly/distractingly on every re-render.
+
+### M3. Redesign the admin panel to match
+
+- Depends on: M0, K5 (Boards list becomes the entry point being restyled)
+- Description: Re-skin the Boards list, Dashboard, Manage, and Results tabs with the same tokens and typography as the voter site — currently the admin panel is visually disconnected from the voter-facing app (different implicit palette, no shared type scale). Header area (currently plain `<h1>Verdict Admin</h1>`) becomes a `--ink` bar with the gavel wordmark from M0/M7, matching the voter site's nav bar treatment. Stat cards, result bars, and list rows all adopt `--gold` as the single accent instead of the current indigo.
+- Acceptance criteria:
+  - Given the admin panel and voter site are viewed side by side, when compared, then they are visibly the same product — shared color tokens, shared typography, consistent corner-radius/shadow scale.
+  - Given the Results detail bar chart (existing `.result-detail-bar`), when re-skinned, then bars use `--gold` and the surrounding layout otherwise keeps its current information density (no functional regression to G1–G4).
+
+### M4. Empty states
+
+- Depends on: M3, K5, F5
+- Description: Design and implement a real empty state (not a blank or broken-looking screen) for each of: the Boards list with zero boards ("Create your first board" with a prominent action), the Manage tab with zero participants or zero questions, the Results tab with zero responses recorded yet, and the Dashboard's activity feed with no activity yet (already partially covered by F6's "No activity yet" text — extend it with the same visual treatment as the others, e.g. a small icon + one-line message, rather than plain text alone).
+- Acceptance criteria:
+  - Given a brand-new admin with no boards yet, when the secret URL is opened, then a designed empty state appears (icon + message + a clear "Create board" action), not a blank list.
+  - Given a board with zero questions, when the Manage tab is opened, then the questions section shows a designed empty state prompting the admin to add one, rather than an empty list with no explanation.
+  - Given a board with zero responses yet, when the Results tab is opened, then it shows a designed "No responses yet" state rather than an empty results list.
+
+### M5. Loading states
+
+- Depends on: M1, M3
+- Description: Replace blank-screen flashes while data loads with a lightweight branded loading treatment: on the voter site, a simple pulsing placeholder card in place of the question card while `GET /api/board/:slug/questions` resolves; on the admin panel, skeleton placeholder rows for stat cards, participant/question lists, and results while their respective fetches resolve.
+- Acceptance criteria:
+  - Given a slow network connection, when the voter site is loading its first question, then a placeholder card is visible immediately (not a blank white screen) until real content replaces it.
+  - Given the admin Dashboard is loading, when its data fetch is in flight, then skeleton placeholders appear in the stat row rather than empty space, and are replaced by real numbers once the fetch resolves.
+
+### M6. Error / edge states
+
+- Depends on: M1, K4, F1
+- Description: Design real, on-brand pages for: (a) a voter visiting an invalid or deactivated board slug (currently would be an unstyled 404 or broken fetch) — show a friendly "This board doesn't exist or isn't active" message, not a raw error; (b) a network failure while submitting an answer — show an inline "Couldn't save your answer, tap to retry" affordance rather than failing silently (currently `POST /api/answer` failures aren't surfaced to the voter at all); (c) an invalid admin secret URL, which per F1 already correctly returns a generic 404 — leave that behavior as-is (deliberately unstyled/uninformative, per F1's security rationale), this story only covers (a) and (b).
+- Acceptance criteria:
+  - Given a voter visits `/vote/:slug` for a slug that doesn't exist or is inactive, when the page loads, then a designed, friendly message is shown instead of a raw error or blank page.
+  - Given `POST /api/answer` fails (e.g. simulated network error), when the failure occurs, then the voter sees a visible retry affordance and their selection is not silently lost — tapping retry resubmits the same answer.
+
+### M7. Iconography & wordmark
+
+- Depends on: M0
+- Description: Produce the small inline-SVG icon set referenced in M0 (gavel wordmark mark, stamp/checkmark for selection and completion, 3–4 simple line icons for the empty states in M4) and apply the wordmark consistently in both the voter site's header/welcome screen and the admin panel's header bar (M3), replacing the current plain text "Verdict" / "Verdict Admin" headings.
+- Acceptance criteria:
+  - Given the voter site and admin panel headers, when compared, then both show the same wordmark treatment (icon + "Verdict" text), not plain unstyled text in one place and none in the other.
+  - Given the empty states from M4, when rendered, then each uses one of this story's line icons rather than being text-only.
+
+### M8. Dark mode (optional)
+
+- Depends on: M0, M1, M3
+- Description: Add a dark variant of the M0 token set (e.g. `--ink` and `--paper` swap roles, `--gold` stays roughly the same for brand consistency) applied via `prefers-color-scheme: dark` automatically, with no manual toggle required for v1 of this story (a manual toggle can be a later addition if wanted). This is lower priority than M0–M7 — build it only after the rest of Epic M is done, and treat it as skippable if time is short.
+- Acceptance criteria:
+  - Given a device/browser set to dark mode, when the voter site or admin panel is opened, then the dark token variant applies automatically and all text remains readable (sufficient contrast against the dark background).
+  - Given a device/browser set to light mode, when the same pages are opened, then the standard M0 light palette applies, unchanged from M0–M7's other stories.
+
+### Suggested build order for Epic M
+
+M0 → M1 → M2 → M3 → M4 → M5 → M6 → M7, with M8 last and optional. M0 must come first since every other story consumes its tokens. M1–M2 (voter site) and M3 (admin) can be split across two build tracks in parallel once M0 is done, since they touch different files (`public/` vs `views/admin.html`) and don't depend on each other.
