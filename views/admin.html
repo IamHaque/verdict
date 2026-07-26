@@ -96,6 +96,19 @@
     .board-row .board-stats { font-size: 0.8125rem; color: var(--muted); margin-top: 2px; }
     .board-row .board-arrow { color: var(--muted); font-size: 1.2rem; }
 
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+    .empty-state .empty-icon {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 12px;
+      opacity: 0.5;
+    }
+    .empty-state p { margin-bottom: 12px; font-size: 0.9375rem; }
+
     /* Results overview */
     .result-row { padding: 12px 0; border-bottom: 1px solid var(--border); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
     .result-row:hover { background: var(--gold-light); margin: 0 -20px; padding: 12px 20px; border-radius: 8px; }
@@ -117,7 +130,14 @@
 <body>
   <div id="app">
     <div class="admin-header">
-      <h1>Verdict Admin</h1>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">
+        <rect x="11" y="14" width="2" height="8" rx="1"/>
+        <path d="M7 10l4-4 5 5-4 4z"/>
+        <path d="M13 9l3-3"/>
+        <path d="M17 5l2-2"/>
+      </svg>
+      <h1 style="display:inline;font-size:1.25rem;margin:0;color:inherit">Verdict</h1>
+      <span style="font-size:0.875rem;color:rgba(255,255,255,0.5);margin-left:2px">Admin</span>
     </div>
 
     <!-- Boards list view -->
@@ -137,9 +157,11 @@
 
     <!-- Board detail view (tabs) -->
     <div id="board-view" class="hidden">
-      <div class="admin-header">
-        <span class="back-link" id="back-to-boards" style="color:rgba(255,255,255,0.7);margin-bottom:0;flex-shrink:0">&larr; All boards</span>
-        <h1 id="board-heading" style="margin-bottom:0;color:#fff"></h1>
+      <div class="admin-header" style="justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="back-link" id="back-to-boards" style="color:rgba(255,255,255,0.7);margin-bottom:0;flex-shrink:0">&larr; All boards</span>
+          <h1 id="board-heading" style="margin-bottom:0;color:#fff;font-size:1.1rem"></h1>
+        </div>
       </div>
 
       <div class="tabs" id="tab-bar">
@@ -258,6 +280,17 @@
         const boards = await apiGet('/boards');
         const list = document.getElementById('boards-list');
         list.innerHTML = '';
+        if (boards.length === 0) {
+          list.innerHTML = '<div class="empty-state">' +
+            '<svg class="empty-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<rect x="8" y="6" width="32" height="36" rx="4"/><path d="M16 16h16"/><path d="M16 24h16"/><path d="M16 32h10"/></svg>' +
+            '<p>Create your first board to get started.</p>' +
+            '<button class="btn btn-primary" id="empty-create-board">+ New Board</button></div>';
+          document.getElementById('empty-create-board').addEventListener('click', () => {
+            document.getElementById('create-board-btn').click();
+          });
+          return;
+        }
         for (const b of boards) {
           const div = document.createElement('div');
           div.className = 'board-row';
@@ -392,7 +425,7 @@
       const feed = document.getElementById('activity-feed');
       feed.innerHTML = '';
       if (!activity || activity.length === 0) {
-        feed.innerHTML = '<div class="activity-item">No activity yet.</div>';
+        feed.innerHTML = '<div class="empty-state" style="padding:20px"><p>No activity yet. Share the voter link to get responses.</p></div>';
         return;
       }
       for (const item of activity) {
@@ -421,6 +454,10 @@
     function renderParticipantList(participants) {
       const list = document.getElementById('participants-list');
       list.innerHTML = '';
+      if (participants.length === 0) {
+        list.innerHTML = '<div class="empty-state"><p>No participants yet. Add one above.</p></div>';
+        return;
+      }
       for (const p of participants) {
         const div = document.createElement('div');
         div.className = 'list-item';
@@ -443,6 +480,10 @@
     function renderQuestionList(questions) {
       const list = document.getElementById('questions-list');
       list.innerHTML = '';
+      if (questions.length === 0) {
+        list.innerHTML = '<div class="empty-state"><p>No questions yet. Add one above.</p></div>';
+        return;
+      }
       for (const q of questions) {
         const div = document.createElement('div');
         div.className = 'list-item';
@@ -475,6 +516,13 @@
         const data = await apiGet('/boards/' + CURRENT_BOARD.id + '/results');
         const list = document.getElementById('results-list');
         list.innerHTML = '';
+        if (data.results.length === 0) {
+          list.innerHTML = '<div class="empty-state">' +
+            '<svg class="empty-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<circle cx="24" cy="24" r="18"/><path d="M16 24l6 6 10-12"/></svg>' +
+            '<p>No responses recorded yet. Share the voter link to start collecting responses.</p></div>';
+          return;
+        }
         for (const r of data.results) {
           const div = document.createElement('div');
           div.className = 'result-row';

@@ -109,6 +109,19 @@ h1, h2, h3, .heading {
   transform: translateY(8px);
 }
 
+/* Wordmark */
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 16px;
+  color: var(--gold);
+  font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
 /* Welcome */
 #welcome-screen h1 {
   font-size: 1.75rem;
