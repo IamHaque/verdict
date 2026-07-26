@@ -127,9 +127,9 @@ This file is the single source of truth for build progress. It works alongside `
 
 | ID  | Story                                  | Depends on     | Status      | Notes |
 | --- | -------------------------------------- | -------------- | ----------- | ----- |
-| L1  | Dockerfile                             | A2, B1         | Not Started |       |
-| L2  | docker-compose with a persisted volume | L1             | Not Started |       |
-| L3  | Updated DEPLOY.md covering both paths  | L2, H2, H3, H4 | Not Started |       |
+| L1  | Dockerfile                             | A2, B1     | Done        | Node 20-alpine, npm install --production, CMD inits DB then starts server |
+| L2  | docker-compose with a persisted volume | L1         | Done        | Single service, db volume mount, env_file for config |
+| L3  | Updated DEPLOY.md covering both paths  | L2, H2, H3, H4 | Done        | Rewritten with Path A (bare VPS) and Path B (Docker) sections |
 
 ## Epic M — Full UI/UX Redesign (v2)
 
@@ -151,6 +151,9 @@ This file is the single source of truth for build progress. It works alongside `
 
 _(The agent should keep this section updated to whatever story/stories are actively in progress, so anyone opening this file can see the current state in one glance without reading the whole table.)_
 
-**Status:** v1 (Epics A–H) complete and deployed. Starting v2: bug fix, multi-board support, full UI/UX redesign, deployment update (Sections 12–13 of `verdict-spec.md`).
-**Currently working on:** Epic M (M0 done) — full UI/UX redesign
-**Next up:** M1 (voter site redesign) + M3 (admin redesign) in parallel → M2 → J1/J2/J3/J5 → M4–M7 → M8 (optional) → Epic L
+**Status:** v1 (Epics A–H) complete and deployed. v2 (Sections 12–13 of `verdict-spec.md`) — **all epics complete**.
+- I1: Results tab bug fix
+- K1–K5: Multi-board support (boards table, board-scoped admin/public endpoints, admin boards list)
+- J1/J2/J3/J5: Mobile sticky nav/sticky progress bar/tap feedback/single-column breakpoint
+- M0–M8: Full design system (DESIGN.md), voter redesign with stamp animation, admin redesign, empty/loading/error states, gavel wordmark, dark mode
+- L1–L3: Dockerfile, docker-compose.yml, updated DEPLOY.md with bare-VPS + Docker paths
