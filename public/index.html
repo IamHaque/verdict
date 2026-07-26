@@ -4,8 +4,51 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Verdict</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <p>Hello from Verdict</p>
+  <div id="app">
+    <div id="progress-bar-container">
+      <div id="progress-bar-track">
+        <div id="progress-bar-fill"></div>
+      </div>
+      <div id="progress-label"></div>
+    </div>
+
+    <div id="welcome-screen" class="screen hidden">
+      <div class="card">
+        <h1>Welcome</h1>
+        <p id="welcome-intro"></p>
+        <p id="welcome-estimate" class="text-muted"></p>
+        <button id="start-btn" class="btn btn-primary">Start</button>
+      </div>
+    </div>
+
+    <div id="question-screen" class="screen hidden">
+      <div id="question-card" class="card">
+        <div id="question-text"></div>
+        <div id="filter-container" class="hidden">
+          <input type="text" id="filter-input" placeholder="Type to filter names..." autocomplete="off">
+        </div>
+        <div id="options-grid"></div>
+      </div>
+      <div id="nav-row">
+        <button id="back-btn" class="btn" disabled>&larr; Back</button>
+        <button id="next-btn" class="btn btn-primary" disabled>Next &rarr;</button>
+      </div>
+      <div id="quick-jump-container"></div>
+    </div>
+
+    <div id="completion-screen" class="screen hidden">
+      <div class="card card-center">
+        <div id="checkmark">&#10003;</div>
+        <h1>Thanks — you're done!</h1>
+      </div>
+    </div>
+
+    <div id="toast-container"></div>
+  </div>
+
+  <script src="app.js"></script>
 </body>
 </html>

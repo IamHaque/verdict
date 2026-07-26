@@ -36,26 +36,26 @@ This file is the single source of truth for build progress. It works alongside `
 
 | ID  | Story                        | Depends on | Status      | Notes |
 | --- | ---------------------------- | ---------- | ----------- | ----- |
-| C1  | `GET /api/questions`         | B3, A3     | Not Started |       |
-| C2  | `GET /api/progress/:voterId` | B3, A3     | Not Started |       |
-| C3  | `POST /api/answer`           | B3, A3     | Not Started |       |
-| C4  | `POST /api/progress`         | B3, A3     | Not Started |       |
+| C1  | `GET /api/questions`         | B3, A3     | Done        |       |
+| C2  | `GET /api/progress/:voterId` | B3, A3     | Done        |       |
+| C3  | `POST /api/answer`           | B3, A3     | Done        |       |
+| C4  | `POST /api/progress`         | B3, A3     | Done        |       |
 
 ## Epic D — Frontend Core Flow
 
 | ID  | Story                            | Depends on | Status      | Notes |
 | --- | -------------------------------- | ---------- | ----------- | ----- |
-| D0  | Welcome screen                   | A3         | Not Started |       |
-| D1  | Static HTML shell + CSS baseline | A3         | Not Started |       |
-| D2  | Fetch and render question set    | C1, D1     | Not Started |       |
-| D3  | Render a single question view    | D2         | Not Started |       |
-| D4  | Selecting an option              | D3, C3     | Not Started |       |
-| D5  | Back / Next navigation           | D3, C4     | Not Started |       |
-| D6  | Progress bar                     | D3         | Not Started |       |
-| D7  | Quick-jump navigation            | D2, D5     | Not Started |       |
-| D8  | Completion screen                | D5         | Not Started |       |
-| D9  | Name filter for the options grid | D3         | Not Started |       |
-| D10 | Keyboard shortcuts               | D4, D5     | Not Started |       |
+| D0  | Welcome screen                   | A3         | In Progress |       |
+| D1  | Static HTML shell + CSS baseline | A3         | In Progress |       |
+| D2  | Fetch and render question set    | C1, D1     | In Progress |       |
+| D3  | Render a single question view    | D2         | In Progress |       |
+| D4  | Selecting an option              | D3, C3     | In Progress |       |
+| D5  | Back / Next navigation           | D3, C4     | In Progress |       |
+| D6  | Progress bar                     | D3         | In Progress |       |
+| D7  | Quick-jump navigation            | D2, D5     | In Progress |       |
+| D8  | Completion screen                | D5         | In Progress |       |
+| D9  | Name filter for the options grid | D3         | In Progress |       |
+| D10 | Keyboard shortcuts               | D4, D5     | In Progress |       |
 
 ## Epic E — Visual Polish
 
