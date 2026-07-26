@@ -76,11 +76,11 @@ function getInitials(name) {
 
 function getAvatarColor(name) {
   const palette = [
-    '#6366f1', '#8b5cf6', '#a855f7', '#d946ef',
+    '#C89B3C', '#8b5cf6', '#a855f7', '#d946ef',
     '#ec4899', '#f43f5e', '#ef4444', '#f97316',
     '#eab308', '#22c55e', '#14b8a6', '#06b6d4',
-    '#3b82f6', '#6366f1', '#7c3aed', '#a21caf',
-    '#db2777', '#e11d48'
+    '#3b82f6', '#7c3aed', '#a21caf',
+    '#db2777', '#e11d48', '#1C2536'
   ];
   let hash = 0;
   for (let i = 0; i < name.length; i++) {

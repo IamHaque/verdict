@@ -136,9 +136,9 @@ This file is the single source of truth for build progress. It works alongside `
 | ID  | Story                                                     | Depends on     | Status      | Notes                                                       |
 | --- | --------------------------------------------------------- | -------------- | ----------- | ----------------------------------------------------------- |
 | M0  | Design system foundation                                  | None           | Done                  | DESIGN.md created; both CSS surfaces updated with shared :root tokens (ink/gold/paper); Fraunces+Inter fonts added |
-| M1  | Redesign the voter-facing flow shell                      | M0, J1, J2, J5 | Not Started |                                                             |
-| M2  | Selection & completion micro-interactions ("the verdict") | M1             | Not Started |                                                             |
-| M3  | Redesign the admin panel to match                         | M0, K5         | Not Started |                                                             |
+| M1  | Redesign the voter-facing flow shell                      | M0, J1, J2, J5 | Done                  | Nav bar styled as --ink bar with --gold Next; avatar palette deduped; no indigo remains |
+| M2  | Selection & completion micro-interactions ("the verdict") | M1             | Not Started           |                                                             |
+| M3  | Redesign the admin panel to match                         | M0, K5         | Done                  | Admin header styled as --ink bar; stat cards use --gold     |
 | M4  | Empty states                                              | M3, K5, F5     | Not Started |                                                             |
 | M5  | Loading states                                            | M1, M3         | Not Started |                                                             |
 | M6  | Error / edge states                                       | M1, K4, F1     | Not Started |                                                             |

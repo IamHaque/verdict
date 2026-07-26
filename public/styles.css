@@ -233,9 +233,33 @@ h1, h2, h3, .heading {
   gap: 12px;
   padding: 12px 16px;
   padding-bottom: calc(12px + env(safe-area-inset-bottom));
-  background: var(--card);
-  box-shadow: 0 -2px 8px rgba(0,0,0,0.08);
+  background: var(--ink);
   z-index: 10;
+}
+
+#nav-row .btn {
+  background: transparent;
+  color: #fff;
+  border-color: rgba(255,255,255,0.3);
+}
+
+#nav-row .btn:hover:not(:disabled) {
+  border-color: rgba(255,255,255,0.7);
+}
+
+#nav-row .btn-primary {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #fff;
+}
+
+#nav-row .btn-primary:hover:not(:disabled) {
+  background: var(--gold-hover);
+  border-color: var(--gold-hover);
+}
+
+#nav-row .btn:disabled {
+  opacity: 0.35;
 }
 
 #app {
