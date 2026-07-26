@@ -1,0 +1,35 @@
+{
+  "participants": [
+    "Alice Kumar",
+    "Bob Martinez",
+    "Chen Wei",
+    "Diana Ross",
+    "Elena Torres",
+    "Felix Johansson",
+    "Grace Okafor",
+    "Hiro Tanaka",
+    "Isabella Ferreira",
+    "Jamal Williams",
+    "Katherine Chen",
+    "Liam O'Brien",
+    "Maya Patel",
+    "Noah Garcia",
+    "Olivia Novak",
+    "Priya Sharma",
+    "Ravi Desai"
+  ],
+  "questions": [
+    "Who is most likely to become famous?",
+    "Who is most likely to win the lottery?",
+    "Who is most likely to start their own company?",
+    "Who is most likely to move to another country?",
+    "Who is most likely to write a bestselling book?",
+    "Who is most likely to become a millionaire?",
+    "Who is the best cook?",
+    "Who is most likely to adopt 10 cats?",
+    "Who is most likely to survive a zombie apocalypse?",
+    "Who is most likely to be late to their own wedding?",
+    "Who is most likely to become a politician?",
+    "Who is most likely to appear on a reality TV show?"
+  ]
+}

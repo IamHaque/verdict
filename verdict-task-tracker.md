@@ -28,8 +28,8 @@ This file is the single source of truth for build progress. It works alongside `
 
 | ID  | Story                                              | Depends on | Status      | Notes |
 | --- | -------------------------------------------------- | ---------- | ----------- | ----- |
-| B1  | Create SQLite schema                               | A2         | In Progress |       |
-| B2  | Seed script for initial participants and questions | B1         | Not Started |       |
+| B1  | Create SQLite schema                               | A2         | Done        |       |
+| B2  | Seed script for initial participants and questions | B1         | In Progress |       |
 | B3  | Database access module                             | B1         | Not Started |       |
 
 ## Epic C — Public API
