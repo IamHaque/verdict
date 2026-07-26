@@ -9,6 +9,16 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
+
+app.get('/', (req, res) => {
+  const defaultBoard = db.getBoardBySlug('default');
+  if (defaultBoard) {
+    res.redirect('/vote/default');
+  } else {
+    res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  }
+});
+
 app.use(express.static(path.join(__dirname, 'public')));
 
 const apiRoutes = require('./routes/api.js')(db);
@@ -27,6 +37,15 @@ app.get('/admin/:token', (req, res) => {
     `<script>window.ADMIN_TOKEN = '${process.env.ADMIN_SECRET}';</script></head>`
   );
   res.send(injected);
+});
+
+app.get('/vote/:slug', (req, res) => {
+  const board = db.getBoardBySlug(req.params.slug);
+  if (!board) {
+    return res.status(404).send('Board not found');
+  }
+  const html = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
+  res.send(html);
 });
 
 app.listen(PORT, async () => {

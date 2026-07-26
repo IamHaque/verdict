@@ -2,6 +2,8 @@ const API_BASE = '/api';
 
 const state = {
   voterId: null,
+  boardSlug: null,
+  boardName: null,
   questions: [],
   participants: [],
   answers: {},
@@ -11,11 +13,18 @@ const state = {
   transitioning: false
 };
 
+function getBoardSlug() {
+  const match = window.location.pathname.match(/\/vote\/([^/]+)/);
+  return match ? match[1] : null;
+}
+
 function getVoterId() {
-  let id = localStorage.getItem('voterId');
+  const slug = state.boardSlug || 'default';
+  const key = 'voterId:' + slug;
+  let id = localStorage.getItem(key);
   if (!id) {
     id = crypto.randomUUID();
-    localStorage.setItem('voterId', id);
+    localStorage.setItem(key, id);
   }
   return id;
 }
@@ -126,7 +135,7 @@ function selectOption(participantId) {
     btn.classList.toggle('selected', parseInt(btn.dataset.participantId) === participantId);
   });
 
-  apiPost('/answer', {
+  apiPost('/board/' + state.boardSlug + '/answer', {
     voterId: state.voterId,
     questionId: q.id,
     participantId
@@ -243,7 +252,7 @@ function goNext() {
 
   state.currentIndex = nextIndex;
 
-  apiPost('/progress', { voterId: state.voterId, index: state.lastIndex }).catch(console.error);
+  apiPost('/board/' + state.boardSlug + '/progress', { voterId: state.voterId, index: state.lastIndex }).catch(console.error);
 
   state.transitioning = true;
   const card = document.getElementById('question-card');
@@ -291,16 +300,24 @@ function jumpTo(index) {
 }
 
 async function init() {
+  state.boardSlug = getBoardSlug();
+  if (!state.boardSlug) {
+    document.getElementById('question-text').textContent = 'No board specified.';
+    showScreen('question-screen');
+    return;
+  }
+
   state.voterId = getVoterId();
 
   try {
     const [questionsData, progressData] = await Promise.all([
-      apiGet('/questions'),
-      apiGet(`/progress/${state.voterId}`)
+      apiGet('/board/' + state.boardSlug + '/questions'),
+      apiGet('/board/' + state.boardSlug + '/progress/' + state.voterId)
     ]);
 
     state.questions = questionsData.questions;
     state.participants = questionsData.participants;
+    state.boardName = questionsData.board ? questionsData.board.name : null;
     state.answers = progressData.answers;
 
     const hasProgress = Object.keys(state.answers).length > 0;
@@ -318,6 +335,9 @@ async function init() {
         `Answer ${total} questions by picking one person per question.`;
       document.getElementById('welcome-estimate').textContent =
         `${total} questions \u00b7 about ${estimate} minute${estimate === 1 ? '' : 's'}`;
+      if (state.boardName) {
+        document.getElementById('welcome-estimate').textContent += ' \u2014 ' + state.boardName;
+      }
     }
   } catch (err) {
     console.error('Failed to load:', err);

@@ -9,6 +9,8 @@ module.exports = function(db) {
     }
     next();
   }
+
+  // Legacy unscoped routes (keep for backward compatibility until frontend migrates)
   router.get('/questions', (req, res) => {
     const questions = db.getActiveQuestions();
     const participants = db.getActiveParticipants();
@@ -24,23 +26,59 @@ module.exports = function(db) {
 
   router.post('/answer', (req, res) => {
     const { voterId, questionId, participantId } = req.body;
-
     if (voterId == null || questionId == null || participantId == null) {
       return res.status(400).json({ error: 'Missing required fields: voterId, questionId, participantId' });
     }
-
     db.upsertAnswer(voterId, questionId, participantId);
     res.json({ ok: true });
   });
 
   router.post('/progress', (req, res) => {
     const { voterId, index } = req.body;
-
     if (voterId == null || index == null) {
       return res.status(400).json({ error: 'Missing required fields: voterId, index' });
     }
-
     db.setVoterProgress(voterId, index);
+    res.json({ ok: true });
+  });
+
+  // Board-scoped public routes
+  router.get('/board/:slug/questions', (req, res) => {
+    const board = db.getBoardBySlug(req.params.slug);
+    if (!board) return res.status(404).json({ error: 'Board not found' });
+    const questions = db.getActiveQuestions(board.id);
+    const participants = db.getActiveParticipants(board.id);
+    res.json({ questions, participants, board });
+  });
+
+  router.get('/board/:slug/progress/:voterId', (req, res) => {
+    const board = db.getBoardBySlug(req.params.slug);
+    if (!board) return res.status(404).json({ error: 'Board not found' });
+    const { voterId } = req.params;
+    const answers = db.getVoterAnswers(voterId, board.id);
+    const progress = db.getVoterProgress(voterId, board.id);
+    res.json({ answers, lastIndex: progress ? progress.last_question_index : 0 });
+  });
+
+  router.post('/board/:slug/answer', (req, res) => {
+    const board = db.getBoardBySlug(req.params.slug);
+    if (!board) return res.status(404).json({ error: 'Board not found' });
+    const { voterId, questionId, participantId } = req.body;
+    if (voterId == null || questionId == null || participantId == null) {
+      return res.status(400).json({ error: 'Missing required fields: voterId, questionId, participantId' });
+    }
+    db.upsertAnswer(voterId, questionId, participantId);
+    res.json({ ok: true });
+  });
+
+  router.post('/board/:slug/progress', (req, res) => {
+    const board = db.getBoardBySlug(req.params.slug);
+    if (!board) return res.status(404).json({ error: 'Board not found' });
+    const { voterId, index } = req.body;
+    if (voterId == null || index == null) {
+      return res.status(400).json({ error: 'Missing required fields: voterId, index' });
+    }
+    db.setVoterProgress(voterId, index, board.id);
     res.json({ ok: true });
   });
 
