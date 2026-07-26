@@ -190,9 +190,15 @@ h1, h2, h3, .heading {
   min-height: 52px;
 }
 
-.option-btn:hover {
-  border-color: var(--gold);
-  background: var(--gold-light);
+@media (hover: hover) {
+  .option-btn:hover {
+    border-color: var(--gold);
+    background: var(--gold-light);
+  }
+}
+
+.option-btn:active {
+  transform: scale(0.97);
 }
 
 .option-btn:focus-visible {
@@ -289,8 +295,14 @@ h1, h2, h3, .heading {
   min-height: 44px;
 }
 
-.btn:hover:not(:disabled) {
-  border-color: var(--gold);
+@media (hover: hover) {
+  .btn:hover:not(:disabled) {
+    border-color: var(--gold);
+  }
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .btn:focus-visible {
@@ -334,8 +346,14 @@ h1, h2, h3, .heading {
   padding: 0;
 }
 
-.jump-dot:hover {
-  border-color: var(--gold);
+@media (hover: hover) {
+  .jump-dot:hover {
+    border-color: var(--gold);
+  }
+}
+
+.jump-dot:active {
+  transform: scale(0.8);
 }
 
 .jump-dot.active {

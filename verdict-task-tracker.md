@@ -109,7 +109,7 @@ This file is the single source of truth for build progress. It works alongside `
 | --- | ----------------------------------------------------- | ---------- | ----------- | ---------------------------------------------------------------- |
 | J1  | Sticky bottom action bar (voter site)                 | D5         | Done       | #nav-row fixed to bottom with safe-area padding, #app padding-bottom added |
 | J2  | Sticky top progress bar                               | D6         | Done       | #progress-bar-container sticky with --paper background                |
-| J3  | Replace hover-reliant states with tap/active feedback | D4         | Not Started |                                                                  |
+| J3  | Replace hover-reliant states with tap/active feedback | D4         | Done        | Added :active scale transform; wrapped :hover in @media (hover:hover) to prevent stuck hover on touch |
 | J4  | Visual identity refresh                               | E3         | Not Started | **Superseded — implement Epic M (M0–M2) instead of this story.** |
 | J5  | Single-column options by default on phones            | D3, E1     | Done       | Single-column breakpoint widened from 480px to 599px             |
 
