@@ -125,6 +125,16 @@
 
     .zero-collapse { font-size: 0.8125rem; color: var(--muted); margin-top: 8px; cursor: pointer; }
 
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ink: #E5E0D5; --paper: #1A1C1E;
+        --card: #252729; --gold: #C89B3C;
+        --gold-hover: #D4AA4A; --gold-light: #3A3220;
+        --muted: #9CA3AF; --border: #3A3A3A;
+        --success: #3DAF6E;
+      }
+    }
+
     @keyframes skeletonPulse {
       0%, 100% { opacity: 1; }
       50% { opacity: 0.4; }

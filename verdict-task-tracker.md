@@ -143,7 +143,7 @@ This file is the single source of truth for build progress. It works alongside `
 | M5  | Loading states                                            | M1, M3         | Done                  | Skeleton placeholders on voter site (loading card) and admin (stat cards, list rows) |
 | M6  | Error / edge states                                       | M1, K4, F1     | Done                  | Error screen for invalid boards; answer retry toast on POST failure; /vote/:slug always serves HTML |
 | M7  | Iconography & wordmark                                    | M0             | Done                  | Gavel SVG wordmark on voter welcome + admin header; empty-state line icons created |
-| M8  | Dark mode (optional)                                      | M0, M1, M3     | Not Started           | Lower priority — build last, skippable if time-constrained. |
+| M8  | Dark mode (optional)                                      | M0, M1, M3     | Done                  | @media (prefers-color-scheme: dark) token overrides in both CSS surfaces |
 
 ---
 
