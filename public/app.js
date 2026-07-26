@@ -132,7 +132,12 @@ function selectOption(participantId) {
   state.answers[q.id] = participantId;
 
   document.querySelectorAll('.option-btn').forEach(btn => {
-    btn.classList.toggle('selected', parseInt(btn.dataset.participantId) === participantId);
+    const isSelected = parseInt(btn.dataset.participantId) === participantId;
+    btn.classList.toggle('selected', isSelected);
+    if (isSelected) {
+      btn.classList.add('stamp-animate');
+      setTimeout(() => btn.classList.remove('stamp-animate'), 300);
+    }
   });
 
   apiPost('/board/' + state.boardSlug + '/answer', {

@@ -205,6 +205,16 @@ h1, h2, h3, .heading {
   background: var(--gold-light);
 }
 
+@keyframes stampIn {
+  0% { transform: scale(1); }
+  35% { transform: scale(0.93); }
+  100% { transform: scale(1); }
+}
+
+.option-btn.stamp-animate {
+  animation: stampIn 250ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
 .option-btn .avatar {
   width: 32px;
   height: 32px;
@@ -350,23 +360,15 @@ h1, h2, h3, .heading {
   font-size: 1.5rem;
 }
 
-#checkmark {
-  font-size: 3rem;
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  background: var(--success);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  animation: checkmarkPop 400ms ease;
+@keyframes stampReveal {
+  0% { transform: scale(0) rotate(-12deg); opacity: 0; }
+  60% { transform: scale(1.1) rotate(2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
 }
 
-@keyframes checkmarkPop {
-  0% { transform: scale(0); }
-  60% { transform: scale(1.2); }
-  100% { transform: scale(1); }
+#stamp-icon {
+  color: var(--success);
+  animation: stampReveal 450ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
 
 /* Toast */
