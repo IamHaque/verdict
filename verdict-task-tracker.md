@@ -22,13 +22,13 @@ This file is the single source of truth for build progress. It works alongside `
 | --- | --------------------------------------------- | ---------- | ----------- | ----- |
 | A1  | Initialize project repository                 | None       | Done        |       |
 | A2  | Install and configure core dependencies       | A1         | Done        |       |
-| A3  | Basic Express server that serves static files | A2         | In Progress |       |
+| A3  | Basic Express server that serves static files | A2         | Done        |       |
 
 ## Epic B — Database Layer
 
 | ID  | Story                                              | Depends on | Status      | Notes |
 | --- | -------------------------------------------------- | ---------- | ----------- | ----- |
-| B1  | Create SQLite schema                               | A2         | Not Started |       |
+| B1  | Create SQLite schema                               | A2         | In Progress |       |
 | B2  | Seed script for initial participants and questions | B1         | Not Started |       |
 | B3  | Database access module                             | B1         | Not Started |       |
 
@@ -103,6 +103,6 @@ This file is the single source of truth for build progress. It works alongside `
 
 _(The agent should keep this section updated to whatever story/stories are actively in progress, so anyone opening this file can see the current state in one glance without reading the whole table.)_
 
-**Status:** Not yet started.
-**Currently working on:** —
-**Next up:** A1 → A2 → A3 (project scaffolding, no dependencies blocking start).
+**Status:** Epic A complete.
+**Currently working on:** B1 — SQLite schema
+**Next up:** B1 → B2 → B3 (database layer, depends on A2).
