@@ -71,31 +71,31 @@ This file is the single source of truth for build progress. It works alongside `
 
 | ID  | Story                               | Depends on | Status      | Notes |
 | --- | ----------------------------------- | ---------- | ----------- | ----- |
-| F0  | Generate and store the admin secret | None       | In Progress |       |
-| F1  | Secret-URL admin page route         | F0, A3     | Not Started |       |
-| F2  | Admin API auth middleware           | F0         | Not Started |       |
-| F3  | Admin endpoints for participants    | F2, B3     | Not Started |       |
-| F4  | Admin endpoints for questions       | F2, B3     | Not Started |       |
-| F5  | Admin panel UI — manage tab         | F1, F3, F4 | Not Started |       |
-| F6  | Admin dashboard home screen         | F5, G1     | Not Started |       |
+| F0  | Generate and store the admin secret | None       | Done        |       |
+| F1  | Secret-URL admin page route         | F0, A3     | Done        |       |
+| F2  | Admin API auth middleware           | F0         | Done        |       |
+| F3  | Admin endpoints for participants    | F2, B3     | Done        |       |
+| F4  | Admin endpoints for questions       | F2, B3     | Done        |       |
+| F5  | Admin panel UI — manage tab         | F1, F3, F4 | Done        |       |
+| F6  | Admin dashboard home screen         | F5, G1     | Done        | Dashboard tab with stat row, completion, activity feed, quick actions |
 
 ## Epic G — Results Viewing (Required)
 
 | ID  | Story                                                           | Depends on | Status      | Notes |
 | --- | --------------------------------------------------------------- | ---------- | ----------- | ----- |
-| G1  | `GET /api/results/:questionId` and `GET /api/results` endpoints | B3, F2     | Not Started |       |
-| G2  | Results overview screen                                         | G1, F1     | Not Started |       |
-| G3  | Results detail view (per-question breakdown)                    | G1         | Not Started |       |
-| G4  | CSV export of results                                           | G1, F2     | Not Started |       |
+| G1  | `GET /api/results/:questionId` and `GET /api/results` endpoints | B3, F2     | Done        |       |
+| G2  | Results overview screen                                         | G1, F1     | Done        | Results tab with per-question summary row |
+| G3  | Results detail view (per-question breakdown)                    | G1         | Done        | Bar chart per participant, zero-vote collapse |
+| G4  | CSV export of results                                           | G1, F2     | Done        | Export button in dashboard + results tab |
 
 ## Epic H — Deployment
 
 | ID  | Story                                         | Depends on | Status      | Notes |
 | --- | --------------------------------------------- | ---------- | ----------- | ----- |
-| H1  | Environment configuration                     | A3, F0     | Not Started |       |
-| H2  | Process management setup                      | H1         | Not Started |       |
-| H3  | Reverse proxy + HTTPS (Nginx + Let's Encrypt) | H2         | Not Started |       |
-| H4  | Backup routine                                | H2         | Not Started |       |
+| H1  | Environment configuration                     | A3, F0     | Done        | dotenv loads .env, PORT and ADMIN_SECRET respected |
+| H2  | Process management setup                      | H1         | Done        | Documented in DEPLOY.md |
+| H3  | Reverse proxy + HTTPS (Nginx + Let's Encrypt) | H2         | Done        | Nginx proxy config + certbot in DEPLOY.md |
+| H4  | Backup routine                                | H2         | Done        | Cron backup example in DEPLOY.md |
 
 ---
 
@@ -103,6 +103,6 @@ This file is the single source of truth for build progress. It works alongside `
 
 _(The agent should keep this section updated to whatever story/stories are actively in progress, so anyone opening this file can see the current state in one glance without reading the whole table.)_
 
-**Status:** Epic A complete.
-**Currently working on:** B1 — SQLite schema
-**Next up:** B1 → B2 → B3 (database layer, depends on A2).
+**Status:** All epics complete.
+**Currently working on:** —
+**Next up:** —
