@@ -119,7 +119,7 @@ This file is the single source of truth for build progress. It works alongside `
 | --- | -------------------------------------------------- | ---------- | ----------- | ----- |
 | K1  | Boards table + data migration                      | B1         | Done        | Added boards table, board_id to participants/questions/voter_progress, migration script creates default board for existing data |
 | K2  | Admin endpoints: list & create boards              | K1, F2     | Done        | GET/POST /api/admin/boards with auto-slug generation and collision suffix |
-| K3  | Scope existing admin endpoints to a board          | K1, K2     | Not Started |       |
+| K3  | Scope existing admin endpoints to a board          | K1, K2     | Done        | Added /boards/:boardId/participants, /questions, /dashboard, /results, /export — all filter by board_id with 404 for invalid boardId |
 | K4  | Board-scoped public voter site                     | K1, C1–C4  | Not Started |       |
 | K5  | Admin panel: Boards list as the new top-level view | K2, F6     | Not Started |       |
 
