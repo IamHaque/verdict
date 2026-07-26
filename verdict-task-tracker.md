@@ -20,9 +20,9 @@ This file is the single source of truth for build progress. It works alongside `
 
 | ID  | Story                                         | Depends on | Status      | Notes |
 | --- | --------------------------------------------- | ---------- | ----------- | ----- |
-| A1  | Initialize project repository                 | None       | Not Started |       |
-| A2  | Install and configure core dependencies       | A1         | Not Started |       |
-| A3  | Basic Express server that serves static files | A2         | Not Started |       |
+| A1  | Initialize project repository                 | None       | Done        |       |
+| A2  | Install and configure core dependencies       | A1         | Done        |       |
+| A3  | Basic Express server that serves static files | A2         | In Progress |       |
 
 ## Epic B — Database Layer
 
