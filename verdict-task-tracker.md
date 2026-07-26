@@ -30,7 +30,7 @@ This file is the single source of truth for build progress. It works alongside `
 | --- | -------------------------------------------------- | ---------- | ----------- | ----- |
 | B1  | Create SQLite schema                               | A2         | Done        |       |
 | B2  | Seed script for initial participants and questions | B1         | Done        |       |
-| B3  | Database access module                             | B1         | In Progress |       |
+| B3  | Database access module                             | B1         | Done        |       |
 
 ## Epic C — Public API
 
