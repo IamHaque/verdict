@@ -117,7 +117,7 @@ This file is the single source of truth for build progress. It works alongside `
 
 | ID  | Story                                              | Depends on | Status      | Notes |
 | --- | -------------------------------------------------- | ---------- | ----------- | ----- |
-| K1  | Boards table + data migration                      | B1         | Not Started |       |
+| K1  | Boards table + data migration                      | B1         | Done        | Added boards table, board_id to participants/questions/voter_progress, migration script creates default board for existing data |
 | K2  | Admin endpoints: list & create boards              | K1, F2     | Not Started |       |
 | K3  | Scope existing admin endpoints to a board          | K1, K2     | Not Started |       |
 | K4  | Board-scoped public voter site                     | K1, C1–C4  | Not Started |       |

@@ -41,23 +41,62 @@ function execute(sql, params) {
   save();
 }
 
-function getActiveQuestions() {
-  return queryAll(
-    'SELECT id, text FROM questions WHERE active = 1 ORDER BY sort_order'
-  );
+// --- Board functions ---
+
+function getAllBoards() {
+  return queryAll(`SELECT b.*,
+    (SELECT COUNT(*) FROM participants p WHERE p.board_id = b.id) AS participant_count,
+    (SELECT COUNT(*) FROM questions q WHERE q.board_id = b.id) AS question_count,
+    (SELECT COUNT(*) FROM responses r JOIN questions q ON r.question_id = q.id WHERE q.board_id = b.id) AS response_count
+    FROM boards b ORDER BY b.created_at DESC`);
 }
 
-function getActiveParticipants() {
-  return queryAll(
-    'SELECT id, name FROM participants WHERE active = 1 ORDER BY sort_order'
-  );
+function getBoardBySlug(slug) {
+  return queryOne('SELECT * FROM boards WHERE slug = ? AND active = 1', [slug]);
 }
 
-function getVoterAnswers(voterId) {
-  const rows = queryAll(
-    'SELECT question_id, participant_id FROM responses WHERE voter_id = ?',
-    [voterId]
-  );
+function getBoardById(id) {
+  return queryOne('SELECT * FROM boards WHERE id = ?', [id]);
+}
+
+function createBoard(name, slug) {
+  execute('INSERT INTO boards (name, slug) VALUES (?, ?)', [name, slug]);
+  return queryOne('SELECT * FROM boards WHERE slug = ?', [slug]);
+}
+
+function slugExists(slug) {
+  const row = queryOne('SELECT id FROM boards WHERE slug = ?', [slug]);
+  return !!row;
+}
+
+// --- Existing functions, updated to accept optional boardId ---
+
+function getActiveQuestions(boardId) {
+  if (boardId == null) {
+    return queryAll('SELECT id, text FROM questions WHERE active = 1 ORDER BY sort_order');
+  }
+  return queryAll('SELECT id, text FROM questions WHERE active = 1 AND board_id = ? ORDER BY sort_order', [boardId]);
+}
+
+function getActiveParticipants(boardId) {
+  if (boardId == null) {
+    return queryAll('SELECT id, name FROM participants WHERE active = 1 ORDER BY sort_order');
+  }
+  return queryAll('SELECT id, name FROM participants WHERE active = 1 AND board_id = ? ORDER BY sort_order', [boardId]);
+}
+
+function getVoterAnswers(voterId, boardId) {
+  let rows;
+  if (boardId == null) {
+    rows = queryAll('SELECT question_id, participant_id FROM responses WHERE voter_id = ?', [voterId]);
+  } else {
+    rows = queryAll(
+      `SELECT r.question_id, r.participant_id FROM responses r
+       JOIN questions q ON q.id = r.question_id
+       WHERE r.voter_id = ? AND q.board_id = ?`,
+      [voterId, boardId]
+    );
+  }
   const map = {};
   for (const row of rows) {
     map[row.question_id] = row.participant_id;
@@ -75,21 +114,31 @@ function upsertAnswer(voterId, questionId, participantId) {
   );
 }
 
-function getVoterProgress(voterId) {
-  return queryOne(
-    'SELECT last_question_index FROM voter_progress WHERE voter_id = ?',
-    [voterId]
-  );
+function getVoterProgress(voterId, boardId) {
+  if (boardId == null) {
+    return queryOne('SELECT last_question_index FROM voter_progress WHERE voter_id = ?', [voterId]);
+  }
+  return queryOne('SELECT last_question_index FROM voter_progress WHERE voter_id = ? AND board_id = ?', [voterId, boardId]);
 }
 
-function setVoterProgress(voterId, index) {
-  execute(
-    `INSERT INTO voter_progress (voter_id, last_question_index, updated_at)
-     VALUES (?, ?, datetime('now'))
-     ON CONFLICT(voter_id)
-     DO UPDATE SET last_question_index = excluded.last_question_index, updated_at = datetime('now')`,
-    [voterId, index]
-  );
+function setVoterProgress(voterId, index, boardId) {
+  if (boardId == null) {
+    execute(
+      `INSERT INTO voter_progress (voter_id, last_question_index, updated_at)
+       VALUES (?, ?, datetime('now'))
+       ON CONFLICT(voter_id)
+       DO UPDATE SET last_question_index = excluded.last_question_index, updated_at = datetime('now')`,
+      [voterId, index]
+    );
+  } else {
+    execute(
+      `INSERT INTO voter_progress (voter_id, board_id, last_question_index, updated_at)
+       VALUES (?, ?, ?, datetime('now'))
+       ON CONFLICT(voter_id, board_id)
+       DO UPDATE SET last_question_index = excluded.last_question_index, updated_at = datetime('now')`,
+      [voterId, boardId, index]
+    );
+  }
 }
 
 function getTallyForQuestion(questionId) {
@@ -120,10 +169,13 @@ function getTallyForQuestion(questionId) {
   };
 }
 
-function getAllTallies() {
-  const questions = queryAll(
-    'SELECT id, text FROM questions WHERE active = 1 ORDER BY sort_order'
-  );
+function getAllTallies(boardId) {
+  let questions;
+  if (boardId == null) {
+    questions = queryAll('SELECT id, text FROM questions WHERE active = 1 ORDER BY sort_order');
+  } else {
+    questions = queryAll('SELECT id, text FROM questions WHERE active = 1 AND board_id = ? ORDER BY sort_order', [boardId]);
+  }
   return questions.map(q => ({
     questionId: q.id,
     questionText: q.text,
@@ -144,6 +196,11 @@ module.exports = {
   queryAll,
   queryOne,
   execute,
+  getAllBoards,
+  getBoardBySlug,
+  getBoardById,
+  createBoard,
+  slugExists,
   db: () => db,
   save
 };

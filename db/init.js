@@ -4,12 +4,14 @@ const path = require('path');
 
 const DB_PATH = path.join(__dirname, 'poll.db');
 const SCHEMA_PATH = path.join(__dirname, 'schema.sql');
+const migrate = require('./migrate');
 
 async function initDatabase() {
   const SQL = await initSqlJs();
 
   if (fs.existsSync(DB_PATH)) {
     console.log('Database already exists at', DB_PATH);
+    await migrate();
     return;
   }
 
