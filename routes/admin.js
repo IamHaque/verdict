@@ -99,6 +99,32 @@ module.exports = function(db) {
     });
   });
 
+  // Board management
+  router.get('/boards', (req, res) => {
+    const boards = db.getAllBoards();
+    res.json(boards);
+  });
+
+  router.post('/boards', (req, res) => {
+    const { name } = req.body;
+    if (!name) return res.status(400).json({ error: 'Name is required' });
+
+    let slug = name.toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, 50);
+    if (!slug) slug = 'board';
+
+    let finalSlug = slug;
+    let n = 1;
+    while (db.slugExists(finalSlug)) {
+      finalSlug = slug + '-' + (n++);
+    }
+
+    const board = db.createBoard(name, finalSlug);
+    res.json(board);
+  });
+
   router.get('/export', (req, res) => {
     const rows = db.queryAll(
       `SELECT q.text AS question, p.name AS participant,
