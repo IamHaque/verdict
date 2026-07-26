@@ -30,6 +30,10 @@
     .tab-content { display: none; }
     .tab-content.active { display: block; }
 
+    /* Back link */
+    .back-link { cursor: pointer; color: var(--accent); font-size: 0.875rem; margin-bottom: 16px; display: inline-block; }
+    .back-link:hover { text-decoration: underline; }
+
     /* Cards */
     .card { background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; margin-bottom: 16px; }
     .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 20px; }
@@ -63,6 +67,14 @@
     .add-row input { flex: 1; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.875rem; outline: none; }
     .add-row input:focus { border-color: var(--accent); }
 
+    /* Board list */
+    .board-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--border); cursor: pointer; }
+    .board-row:hover { background: var(--accent-light); margin: 0 -16px; padding: 14px 32px; border-radius: 8px; }
+    .board-row:last-child { border-bottom: none; }
+    .board-row .board-name { font-weight: 600; font-size: 1rem; }
+    .board-row .board-stats { font-size: 0.8125rem; color: var(--text-muted); margin-top: 2px; }
+    .board-row .board-arrow { color: var(--text-muted); font-size: 1.2rem; }
+
     /* Results overview */
     .result-row { padding: 12px 0; border-bottom: 1px solid var(--border); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
     .result-row:hover { background: var(--accent-light); margin: 0 -20px; padding: 12px 20px; border-radius: 8px; }
@@ -72,9 +84,6 @@
     .result-detail-bar .bar { height: 24px; background: var(--accent-light); border-radius: 4px; min-width: 4px; transition: width var(--transition); }
     .result-detail-bar .label { font-size: 0.875rem; min-width: 100px; }
     .result-detail-bar .stat { font-size: 0.8125rem; color: var(--text-muted); min-width: 80px; text-align: right; }
-
-    .back-link { cursor: pointer; color: var(--accent); font-size: 0.875rem; margin-bottom: 16px; display: inline-block; }
-    .back-link:hover { text-decoration: underline; }
 
     .no-access { text-align: center; padding: 60px 20px; color: var(--text-muted); }
 
@@ -88,65 +97,83 @@
   <div id="app">
     <h1>Verdict Admin</h1>
 
-    <div class="tabs" id="tab-bar">
-      <button class="tab active" data-tab="dashboard">Dashboard</button>
-      <button class="tab" data-tab="manage">Manage</button>
-      <button class="tab" data-tab="results">Results</button>
-    </div>
-
-    <div id="tab-dashboard" class="tab-content active">
-      <div class="stat-row" id="stat-row"></div>
-
+    <!-- Boards list view -->
+    <div id="boards-view">
       <div class="card">
-        <h2>Completion</h2>
-        <p id="completion-text"></p>
-      </div>
-
-      <div class="card">
-        <h2>Recent Activity</h2>
-        <div id="activity-feed"></div>
-      </div>
-
-      <div class="card">
-        <h2>Quick Actions</h2>
-        <div class="quick-actions">
-          <button class="btn btn-primary" data-action="add-question">+ Add Question</button>
-          <button class="btn btn-primary" data-action="add-participant">+ Add Participant</button>
-          <button class="btn" data-action="export-csv">Export CSV</button>
-          <button class="btn" data-action="copy-link">Copy Voter Link</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <h2 style="margin-bottom:0">Boards</h2>
+          <button class="btn btn-primary" id="create-board-btn">+ New Board</button>
         </div>
+        <div id="create-board-form" class="add-row hidden" style="margin-bottom:12px">
+          <input type="text" id="new-board-input" placeholder="Board name...">
+          <button class="btn btn-primary" id="save-board-btn">Create</button>
+        </div>
+        <div id="boards-list"></div>
       </div>
     </div>
 
-    <div id="tab-manage" class="tab-content">
-      <div class="card">
-        <h2>Participants</h2>
-        <div id="participants-list"></div>
-        <div class="add-row">
-          <input type="text" id="new-participant-input" placeholder="Add participant...">
-          <button class="btn btn-primary" id="add-participant-btn">Add</button>
+    <!-- Board detail view (tabs) -->
+    <div id="board-view" class="hidden">
+      <span class="back-link" id="back-to-boards">&larr; All boards</span>
+      <h2 id="board-heading"></h2>
+
+      <div class="tabs" id="tab-bar">
+        <button class="tab active" data-tab="dashboard">Dashboard</button>
+        <button class="tab" data-tab="manage">Manage</button>
+        <button class="tab" data-tab="results">Results</button>
+      </div>
+
+      <div id="tab-dashboard" class="tab-content active">
+        <div class="stat-row" id="stat-row"></div>
+        <div class="card">
+          <h2>Completion</h2>
+          <p id="completion-text"></p>
+        </div>
+        <div class="card">
+          <h2>Recent Activity</h2>
+          <div id="activity-feed"></div>
+        </div>
+        <div class="card">
+          <h2>Quick Actions</h2>
+          <div class="quick-actions">
+            <button class="btn btn-primary" data-action="add-question">+ Add Question</button>
+            <button class="btn btn-primary" data-action="add-participant">+ Add Participant</button>
+            <button class="btn" data-action="export-csv">Export CSV</button>
+            <button class="btn" data-action="copy-link">Copy Voter Link</button>
+          </div>
         </div>
       </div>
 
-      <div class="card">
-        <h2>Questions</h2>
-        <div id="questions-list"></div>
-        <div class="add-row">
-          <input type="text" id="new-question-input" placeholder="Add question...">
-          <button class="btn btn-primary" id="add-question-btn">Add</button>
+      <div id="tab-manage" class="tab-content">
+        <div class="card">
+          <h2>Participants</h2>
+          <div id="participants-list"></div>
+          <div class="add-row">
+            <input type="text" id="new-participant-input" placeholder="Add participant...">
+            <button class="btn btn-primary" id="add-participant-btn">Add</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Questions</h2>
+          <div id="questions-list"></div>
+          <div class="add-row">
+            <input type="text" id="new-question-input" placeholder="Add question...">
+            <button class="btn btn-primary" id="add-question-btn">Add</button>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div id="tab-results" class="tab-content">
-      <div id="results-overview"></div>
-      <div id="results-detail" class="hidden"></div>
+      <div id="tab-results" class="tab-content">
+        <div id="results-overview"></div>
+        <div id="results-detail" class="hidden"></div>
+      </div>
     </div>
   </div>
 
   <script>
     const API = '/api/admin';
     let ADMIN_TOKEN = window.ADMIN_TOKEN || sessionStorage.getItem('adminToken');
+    let CURRENT_BOARD = null;
 
     if (!ADMIN_TOKEN) {
       document.getElementById('app').innerHTML = '<div class="no-access"><p>No access. This panel is only available via the admin secret URL.</p></div>';
@@ -183,6 +210,67 @@
       return r.json();
     }
 
+    // Board navigation
+    function showBoards() {
+      CURRENT_BOARD = null;
+      document.getElementById('boards-view').classList.remove('hidden');
+      document.getElementById('board-view').classList.add('hidden');
+      loadBoards();
+    }
+
+    function showBoard(board) {
+      CURRENT_BOARD = board;
+      document.getElementById('boards-view').classList.add('hidden');
+      document.getElementById('board-view').classList.remove('hidden');
+      document.getElementById('board-heading').textContent = board.name;
+      loadDashboard();
+    }
+
+    document.getElementById('back-to-boards').addEventListener('click', showBoards);
+
+    async function loadBoards() {
+      try {
+        const boards = await apiGet('/boards');
+        const list = document.getElementById('boards-list');
+        list.innerHTML = '';
+        for (const b of boards) {
+          const div = document.createElement('div');
+          div.className = 'board-row';
+          div.innerHTML = '<div><div class="board-name">' + escapeHtml(b.name) + '</div><div class="board-stats">' +
+            b.question_count + ' questions &middot; ' + b.participant_count + ' participants &middot; ' + b.response_count + ' responses</div></div>' +
+            '<span class="board-arrow">&rarr;</span>';
+          div.addEventListener('click', () => showBoard(b));
+          list.appendChild(div);
+        }
+      } catch (e) {
+        console.error('Boards load failed:', e);
+      }
+    }
+
+    // Create board
+    document.getElementById('create-board-btn').addEventListener('click', () => {
+      document.getElementById('create-board-form').classList.toggle('hidden');
+      document.getElementById('new-board-input').focus();
+    });
+
+    document.getElementById('save-board-btn').addEventListener('click', async () => {
+      const input = document.getElementById('new-board-input');
+      const name = input.value.trim();
+      if (!name) return;
+      try {
+        await apiPost('/boards', { name });
+        input.value = '';
+        document.getElementById('create-board-form').classList.add('hidden');
+        loadBoards();
+      } catch (e) {
+        console.error('Create board failed:', e);
+      }
+    });
+
+    document.getElementById('new-board-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('save-board-btn').click();
+    });
+
     // Tab switching
     document.querySelectorAll('.tab').forEach(tab => {
       tab.addEventListener('click', () => {
@@ -218,8 +306,8 @@
     document.getElementById('add-participant-btn').addEventListener('click', async () => {
       const input = document.getElementById('new-participant-input');
       const name = input.value.trim();
-      if (!name) return;
-      await apiPost('/participants', { name });
+      if (!name || !CURRENT_BOARD) return;
+      await apiPost('/boards/' + CURRENT_BOARD.id + '/participants', { name });
       input.value = '';
       loadManage();
     });
@@ -231,8 +319,8 @@
     document.getElementById('add-question-btn').addEventListener('click', async () => {
       const input = document.getElementById('new-question-input');
       const text = input.value.trim();
-      if (!text) return;
-      await apiPost('/questions', { text });
+      if (!text || !CURRENT_BOARD) return;
+      await apiPost('/boards/' + CURRENT_BOARD.id + '/questions', { text });
       input.value = '';
       loadManage();
     });
@@ -241,13 +329,14 @@
     });
 
     async function initAdmin() {
-      loadDashboard();
+      showBoards();
     }
 
     // Dashboard
     async function loadDashboard() {
+      if (!CURRENT_BOARD) return;
       try {
-        const data = await apiGet('/dashboard');
+        const data = await apiGet('/boards/' + CURRENT_BOARD.id + '/dashboard');
         renderStats(data);
         document.getElementById('completion-text').textContent =
           `${data.votersCompleted} of ${data.uniqueVoters} voters completed all questions.`;
@@ -291,10 +380,11 @@
 
     // Manage
     async function loadManage() {
+      if (!CURRENT_BOARD) return;
       try {
         const [parts, questions] = await Promise.all([
-          apiGet('/participants'),
-          apiGet('/questions')
+          apiGet('/boards/' + CURRENT_BOARD.id + '/participants'),
+          apiGet('/boards/' + CURRENT_BOARD.id + '/questions')
         ]);
         renderParticipantList(parts);
         renderQuestionList(questions);
@@ -319,7 +409,7 @@
         btn.addEventListener('click', async () => {
           const id = btn.dataset.toggleParticipant;
           const p = participants.find(x => x.id == id);
-          await apiPatch('/participants/' + id, { active: p.active ? 0 : 1 });
+          await apiPatch('/boards/' + CURRENT_BOARD.id + '/participants/' + id, { active: p.active ? 0 : 1 });
           loadManage();
         });
       });
@@ -341,7 +431,7 @@
         btn.addEventListener('click', async () => {
           const id = btn.dataset.toggleQuestion;
           const q = questions.find(x => x.id == id);
-          await apiPatch('/questions/' + id, { active: q.active ? 0 : 1 });
+          await apiPatch('/boards/' + CURRENT_BOARD.id + '/questions/' + id, { active: q.active ? 0 : 1 });
           loadManage();
         });
       });
@@ -349,6 +439,7 @@
 
     // Results
     async function loadResults() {
+      if (!CURRENT_BOARD) return;
       document.getElementById('results-detail').classList.add('hidden');
       document.getElementById('results-detail').innerHTML = '';
       const overview = document.getElementById('results-overview');
@@ -356,7 +447,7 @@
       overview.innerHTML = '<div class="card"><h2>Results Overview</h2><div id="results-list"></div></div>';
 
       try {
-        const data = await apiResultsGet('/results');
+        const data = await apiGet('/boards/' + CURRENT_BOARD.id + '/results');
         const list = document.getElementById('results-list');
         list.innerHTML = '';
         for (const r of data.results) {
@@ -376,6 +467,7 @@
     }
 
     async function showResultDetail(questionId, questionText) {
+      if (!CURRENT_BOARD) return;
       document.getElementById('results-overview').classList.add('hidden');
       const detail = document.getElementById('results-detail');
       detail.classList.remove('hidden');
@@ -384,7 +476,7 @@
       document.getElementById('results-back').addEventListener('click', loadResults);
 
       try {
-        const data = await apiResultsGet('/results/' + questionId);
+        const data = await apiGet('/boards/' + CURRENT_BOARD.id + '/results/' + questionId);
         const barsDiv = document.getElementById('detail-bars');
         barsDiv.innerHTML = '';
         const maxCount = data.tallies.length > 0 ? data.tallies[0].count : 0;
@@ -416,8 +508,9 @@
 
     // Export CSV
     async function exportCSV() {
+      if (!CURRENT_BOARD) return;
       try {
-        const r = await fetch(API + '/export', { headers: { 'X-Admin-Key': ADMIN_TOKEN } });
+        const r = await fetch(API + '/boards/' + CURRENT_BOARD.id + '/export', { headers: { 'X-Admin-Key': ADMIN_TOKEN } });
         const blob = await r.blob();
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -434,7 +527,8 @@
 
     // Copy voter link
     function copyVoterLink() {
-      const url = window.location.origin + '/';
+      if (!CURRENT_BOARD) return;
+      const url = window.location.origin + '/vote/' + CURRENT_BOARD.slug;
       navigator.clipboard.writeText(url).then(() => {
         const toast = document.createElement('div');
         toast.className = 'copied-toast';

@@ -121,7 +121,7 @@ This file is the single source of truth for build progress. It works alongside `
 | K2  | Admin endpoints: list & create boards              | K1, F2     | Done        | GET/POST /api/admin/boards with auto-slug generation and collision suffix |
 | K3  | Scope existing admin endpoints to a board          | K1, K2     | Done        | Added /boards/:boardId/participants, /questions, /dashboard, /results, /export — all filter by board_id with 404 for invalid boardId |
 | K4  | Board-scoped public voter site                     | K1, C1–C4  | Done        | Added /vote/:slug route, /api/board/:slug/* endpoints, namespaced voterId in localStorage, / redirects to /vote/default |
-| K5  | Admin panel: Boards list as the new top-level view | K2, F6     | Not Started |       |
+| K5  | Admin panel: Boards list as the new top-level view | K2, F6     | Done        | Boards list as initial view, board creation, board-scoped tabs (dashboard/manage/results), per-board copy voter link |
 
 ## Epic L — Deployment: VPS + Container-Portable Packaging (v2)
 
