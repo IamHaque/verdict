@@ -124,6 +124,19 @@
     .copied-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 20px; border-radius: 8px; font-size: 0.875rem; z-index: 100; }
 
     .zero-collapse { font-size: 0.8125rem; color: var(--muted); margin-top: 8px; cursor: pointer; }
+
+    @keyframes skeletonPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .skeleton {
+      background: var(--border);
+      border-radius: 6px;
+      animation: skeletonPulse 1.5s ease-in-out infinite;
+    }
+    .skeleton-stat { height: 60px; }
+    .skeleton-row { height: 40px; margin-bottom: 8px; }
+
     .hidden { display: none; }
   </style>
 </head>
@@ -393,6 +406,9 @@
     // Dashboard
     async function loadDashboard() {
       if (!CURRENT_BOARD) return;
+      const row = document.getElementById('stat-row');
+      row.innerHTML = '<div class="skeleton skeleton-stat stat-card"></div><div class="skeleton skeleton-stat stat-card"></div><div class="skeleton skeleton-stat stat-card"></div><div class="skeleton skeleton-stat stat-card"></div>';
+      document.getElementById('completion-text').textContent = 'Loading...';
       try {
         const data = await apiGet('/boards/' + CURRENT_BOARD.id + '/dashboard');
         renderStats(data);
@@ -439,6 +455,8 @@
     // Manage
     async function loadManage() {
       if (!CURRENT_BOARD) return;
+      document.getElementById('participants-list').innerHTML = '<div class="skeleton skeleton-row"></div><div class="skeleton skeleton-row"></div><div class="skeleton skeleton-row"></div>';
+      document.getElementById('questions-list').innerHTML = '<div class="skeleton skeleton-row"></div><div class="skeleton skeleton-row"></div><div class="skeleton skeleton-row"></div>';
       try {
         const [parts, questions] = await Promise.all([
           apiGet('/boards/' + CURRENT_BOARD.id + '/participants'),
@@ -510,7 +528,7 @@
       document.getElementById('results-detail').innerHTML = '';
       const overview = document.getElementById('results-overview');
       overview.classList.remove('hidden');
-      overview.innerHTML = '<div class="card"><h2>Results Overview</h2><div id="results-list"></div></div>';
+      overview.innerHTML = '<div class="card"><h2>Results Overview</h2><div id="results-list"><div class="skeleton skeleton-row"></div><div class="skeleton skeleton-row"></div><div class="skeleton skeleton-row"></div></div></div>';
 
       try {
         const data = await apiGet('/boards/' + CURRENT_BOARD.id + '/results');

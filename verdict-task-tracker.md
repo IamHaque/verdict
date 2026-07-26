@@ -140,7 +140,7 @@ This file is the single source of truth for build progress. It works alongside `
 | M2  | Selection & completion micro-interactions ("the verdict") | M1             | Done                  | stampIn animation on option tap, stampReveal on completion screen with SVG icon + 'The verdict is in.' copy |
 | M3  | Redesign the admin panel to match                         | M0, K5         | Done                  | Admin header styled as --ink bar; stat cards use --gold     |
 | M4  | Empty states                                              | M3, K5, F5     | Done                  | Empty states for boards, participants, questions, results, and activity with SVG icons |
-| M5  | Loading states                                            | M1, M3         | Not Started           |                                                             |
+| M5  | Loading states                                            | M1, M3         | Done                  | Skeleton placeholders on voter site (loading card) and admin (stat cards, list rows) |
 | M6  | Error / edge states                                       | M1, K4, F1     | Not Started           |                                                             |
 | M7  | Iconography & wordmark                                    | M0             | Done                  | Gavel SVG wordmark on voter welcome + admin header; empty-state line icons created |
 | M8  | Dark mode (optional)                                      | M0, M1, M3     | Not Started           | Lower priority — build last, skippable if time-constrained. |

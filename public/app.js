@@ -307,8 +307,8 @@ function jumpTo(index) {
 async function init() {
   state.boardSlug = getBoardSlug();
   if (!state.boardSlug) {
-    document.getElementById('question-text').textContent = 'No board specified.';
     showScreen('question-screen');
+    document.getElementById('question-text').textContent = 'No board specified.';
     return;
   }
 

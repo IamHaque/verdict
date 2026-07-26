@@ -109,6 +109,19 @@ h1, h2, h3, .heading {
   transform: translateY(8px);
 }
 
+/* Skeleton loading */
+@keyframes skeletonPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+.skeleton {
+  background: var(--border);
+  border-radius: 6px;
+  animation: skeletonPulse 1.5s ease-in-out infinite;
+}
+.skeleton-text { height: 20px; width: 60%; }
+.skeleton-block { height: 160px; width: 80%; }
+
 /* Wordmark */
 .wordmark {
   display: flex;
