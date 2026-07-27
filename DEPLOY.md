@@ -198,6 +198,34 @@ Since the database lives at `./db/poll.db` on the host, the same cron-based back
 
 ---
 
+## Upgrading an existing deployment
+
+Schema migrations run automatically on every server startup — no manual upgrade step is required.
+
+### Bare VPS (pm2)
+
+```bash
+cd /opt/verdict
+git pull
+npm install
+pm2 restart verdict
+```
+
+The server will detect the old schema, apply migrations (create the `boards` table, add `board_id` columns, create a default board for existing data), then start accepting requests. Downtime is limited to the restart itself (typically <1 second).
+
+### Docker
+
+```bash
+cd /opt/verdict
+git pull
+docker compose build
+docker compose up -d
+```
+
+The container's startup sequence already runs migrations automatically. The database volume is untouched.
+
+---
+
 ## First-time setup (quick reference)
 
 ### Bare VPS
