@@ -385,7 +385,6 @@ document.getElementById('next-btn').addEventListener('click', goNext);
 document.getElementById('back-btn').addEventListener('click', goBack);
 
 document.getElementById('filter-input').addEventListener('input', renderOptions);
-document.getElementById('error-retry-btn').addEventListener('click', () => location.reload());
 
 document.addEventListener('keydown', (e) => {
   if (document.getElementById('completion-screen').classList.contains('hidden') === false) return;
