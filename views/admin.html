@@ -22,14 +22,12 @@
     /* Tabs */
     .tabs { display: flex; gap: 4px; margin-bottom: 24px; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 4px; }
     .tab { flex: 1; padding: 10px; text-align: center; border: none; background: transparent; border-radius: 8px; cursor: pointer; font-size: 0.9375rem; font-weight: 500; color: var(--muted); transition: all var(--transition); }
-    .tab:hover { color: var(--ink); }
     .tab.active { background: var(--gold); color: #fff; }
     .tab-content { display: none; }
     .tab-content.active { display: block; }
 
     /* Back link */
     .back-link { cursor: pointer; color: var(--gold); font-size: 0.875rem; margin-bottom: 16px; display: inline-block; }
-    .back-link:hover { text-decoration: underline; }
 
     /* Cards */
     .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; margin-bottom: 16px; }
@@ -50,9 +48,7 @@
       cursor: pointer; border: 2px solid var(--border); background: var(--card);
       color: var(--ink); transition: all var(--transition);
     }
-    .btn:hover { border-color: var(--gold); }
     .btn-primary { background: var(--gold); color: #fff; border-color: var(--gold); }
-    .btn-primary:hover { background: var(--gold-hover); border-color: var(--gold-hover); }
     .btn-sm { padding: 4px 10px; font-size: 0.8125rem; }
 
     /* Lists */
@@ -82,7 +78,6 @@
 
     /* Board list */
     .board-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--border); cursor: pointer; }
-    .board-row:hover { background: var(--gold-light); margin: 0 -16px; padding: 14px 32px; border-radius: 8px; }
     .board-row:last-child { border-bottom: none; }
     .board-row .board-name { font-weight: 600; font-size: 1rem; }
     .board-row .board-stats { font-size: 0.8125rem; color: var(--muted); margin-top: 2px; }
@@ -103,7 +98,6 @@
 
     /* Results overview */
     .result-row { padding: 12px 0; border-bottom: 1px solid var(--border); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
-    .result-row:hover { background: var(--gold-light); margin: 0 -20px; padding: 12px 20px; border-radius: 8px; }
     .result-row:last-child { border-bottom: none; }
     .result-row .leader { font-size: 0.8125rem; color: var(--muted); }
     .result-detail-bar { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
@@ -116,6 +110,15 @@
     .copied-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 20px; border-radius: 8px; font-size: 0.875rem; z-index: 100; }
 
     .zero-collapse { font-size: 0.8125rem; color: var(--muted); margin-top: 8px; cursor: pointer; }
+
+    @media (hover: hover) {
+      .tab:hover { color: var(--ink); }
+      .back-link:hover { text-decoration: underline; }
+      .btn:hover { border-color: var(--gold); }
+      .btn-primary:hover { background: var(--gold-hover); border-color: var(--gold-hover); }
+      .board-row:hover { background: var(--gold-light); }
+      .result-row:hover { background: var(--gold-light); }
+    }
 
     @keyframes skeletonPulse {
       0%, 100% { opacity: 1; }

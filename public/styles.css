@@ -269,19 +269,20 @@ h1, h2, h3, .heading {
   border-color: rgba(255,255,255,0.3);
 }
 
-#nav-row .btn:hover:not(:disabled) {
-  border-color: rgba(255,255,255,0.7);
-}
-
 #nav-row .btn-primary {
   background: var(--gold);
   border-color: var(--gold);
   color: #fff;
 }
 
-#nav-row .btn-primary:hover:not(:disabled) {
-  background: var(--gold-hover);
-  border-color: var(--gold-hover);
+@media (hover: hover) {
+  #nav-row .btn:hover:not(:disabled) {
+    border-color: rgba(255,255,255,0.7);
+  }
+  #nav-row .btn-primary:hover:not(:disabled) {
+    background: var(--gold-hover);
+    border-color: var(--gold-hover);
+  }
 }
 
 #nav-row .btn:disabled {
