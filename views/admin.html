@@ -21,7 +21,7 @@
 
     /* Tabs */
     .tabs { display: flex; gap: 4px; margin-bottom: 24px; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 4px; }
-    .tab { flex: 1; padding: 10px; text-align: center; border: none; background: transparent; border-radius: 8px; cursor: pointer; font-size: 0.9375rem; font-weight: 500; color: var(--muted); transition: all var(--transition); }
+    .tab { flex: 1; padding: 10px; text-align: center; border: none; background: transparent; border-radius: var(--radius-sm); cursor: pointer; font-size: 0.9375rem; font-weight: 500; color: var(--muted); transition: all var(--transition); }
     .tab.active { background: var(--gold); color: #fff; }
     .tab-content { display: none; }
     .tab-content.active { display: block; }
@@ -44,7 +44,7 @@
     /* Quick actions */
     .quick-actions { display: flex; flex-wrap: wrap; gap: 8px; }
     .btn {
-      padding: 8px 16px; border-radius: 8px; font-size: 0.875rem; font-weight: 500;
+      padding: 8px 16px; border-radius: var(--radius-sm); font-size: 0.875rem; font-weight: 500;
       cursor: pointer; border: 2px solid var(--border); background: var(--card);
       color: var(--ink); transition: all var(--transition);
     }
@@ -57,7 +57,7 @@
     .list-item .name { flex: 1; }
     .list-item .actions { display: flex; gap: 6px; align-items: center; }
     .add-row { display: flex; gap: 8px; margin-top: 12px; }
-    .add-row input { flex: 1; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.875rem; outline: none; }
+    .add-row input { flex: 1; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.875rem; outline: none; }
     .add-row input:focus { border-color: var(--gold); }
 
     .admin-header {
@@ -101,13 +101,13 @@
     .result-row:last-child { border-bottom: none; }
     .result-row .leader { font-size: 0.8125rem; color: var(--muted); }
     .result-detail-bar { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
-    .result-detail-bar .bar { height: 24px; background: var(--gold-light); border-radius: 4px; min-width: 4px; transition: width var(--transition); }
+    .result-detail-bar .bar { height: 24px; background: var(--gold-light); border-radius: var(--radius-xs); min-width: 4px; transition: width var(--transition); }
     .result-detail-bar .label { font-size: 0.875rem; min-width: 100px; }
     .result-detail-bar .stat { font-size: 0.8125rem; color: var(--muted); min-width: 80px; text-align: right; }
 
     .no-access { text-align: center; padding: 60px 20px; color: var(--muted); }
 
-    .copied-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 20px; border-radius: 8px; font-size: 0.875rem; z-index: 100; }
+    .copied-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 20px; border-radius: var(--radius-sm); font-size: 0.875rem; z-index: var(--z-toast); }
 
     .zero-collapse { font-size: 0.8125rem; color: var(--muted); margin-top: 8px; cursor: pointer; }
 
@@ -126,7 +126,7 @@
     }
     .skeleton {
       background: var(--border);
-      border-radius: 6px;
+      border-radius: var(--radius-xs);
       animation: skeletonPulse 1.5s ease-in-out infinite;
     }
     .skeleton-stat { height: 60px; }

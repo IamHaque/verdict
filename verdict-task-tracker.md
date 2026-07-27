@@ -163,10 +163,10 @@ This file is the single source of truth for build progress. It works alongside `
 | O1  | Fix design-token parity between voter site and admin panel         | M0         | Done        | Created shared public/tokens.css loaded by both pages; removed inline :root blocks from both styles.css and admin.html; dark --shadow and --shadow-lg now present in both surfaces |
 | O2  | Extend the tap/hover touch fix (J3) to the admin panel             | J3         | Done        | All 6 :hover rules (.tab, .back-link, .btn, .btn-primary, .board-row, .result-row) wrapped in @media (hover: hover) |
 | O3  | Remove layout-shifting hover states on list rows                   | O2         | Done        | .board-row:hover and .result-row:hover now use background-color only — no margin/padding/width shift |
-| O4  | Establish and apply a real corner-radius scale                     | M0         | Not Started | `--radius` barely used; real values are hardcoded magic numbers  |
-| O5  | Consolidate duplicate `#app` rule and redundant hover-guard blocks | None       | Not Started | `#app` declared 3x in public/styles.css                          |
+| O4  | Establish and apply a real corner-radius scale                     | M0         | Done        | Defined --radius-xs/--radius-sm/--radius-md/--radius-lg in tokens.css; replaced all hardcoded border-radius values in both CSS surfaces; documented in DESIGN.md |
+| O5  | Consolidate duplicate `#app` rule and redundant hover-guard blocks | None       | Done        | Merged 3 #app blocks into 1 base + 1 media-query override; consolidated 4 @media (hover: hover) blocks into 1 |
 | O6  | Fix the missed unguarded hover rule on the voter site's nav bar    | J3         | Done        | #nav-row .btn:hover:not(:disabled) and #nav-row .btn-primary:hover:not(:disabled) moved inside existing @media (hover: hover) block |
-| O7  | Introduce a documented z-index scale                               | M0         | Not Started | Currently ad hoc: 10, 10, 100, 1000                              |
+| O7  | Introduce a documented z-index scale                               | M0         | Done        | Defined --z-sticky/--z-toast/--z-toast-container in tokens.css; replaced hardcoded z-index values; documented in DESIGN.md |
 
 ---
 
@@ -174,6 +174,6 @@ This file is the single source of truth for build progress. It works alongside `
 
 _(The agent should keep this section updated to whatever story/stories are actively in progress, so anyone opening this file can see the current state in one glance without reading the whole table.)_
 
-**Status:** v1 (Epics A–H) and v2 (Sections 12–13, Epics I–M) complete and deployed — but a hands-on review (Section 14) found a critical production bug plus a real code bug and several CSS consistency gaps that the "Done" statuses didn't catch. Starting the review fix-up pass now.
+**Status:** All stories complete — Epics A–M deployed, Epics N–O (review fix-up pass) done.
 **Currently working on:** —
-**Next up:** O4/O5/O7 (structural CSS cleanup, lowest urgency).
+**Next up:** —

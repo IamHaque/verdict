@@ -156,7 +156,7 @@ function showAnswerRetry(participantId) {
   if (existing) existing.remove();
   const toast = document.createElement('div');
   toast.id = 'answer-retry';
-  toast.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-size:0.875rem;z-index:100;display:flex;align-items:center;gap:10px;white-space:nowrap';
+  toast.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-size:0.875rem;z-index:var(--z-toast);display:flex;align-items:center;gap:10px;white-space:nowrap';
   toast.innerHTML = '<span>Couldn\'t save answer</span><button class="btn btn-sm" style="background:var(--gold);color:#fff;border:none;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:0.8125rem">Retry</button>';
   toast.querySelector('button').addEventListener('click', () => {
     toast.remove();
