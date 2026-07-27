@@ -99,51 +99,74 @@ This file is the single source of truth for build progress. It works alongside `
 
 ## Epic I — Bug Fixes (v2)
 
-| ID  | Story                                             | Depends on | Status      | Notes |
-| --- | ------------------------------------------------- | ---------- | ----------- | ----- |
-| I1  | Fix Results tab overview/detail visibility toggle | G2, G3     | Done        | Added `.hidden { display: none; }` to admin.html `<style>` block |
+| ID  | Story                                             | Depends on | Status | Notes                                                            |
+| --- | ------------------------------------------------- | ---------- | ------ | ---------------------------------------------------------------- |
+| I1  | Fix Results tab overview/detail visibility toggle | G2, G3     | Done   | Added `.hidden { display: none; }` to admin.html `<style>` block |
 
 ## Epic J — Mobile-First & Visual Redesign (v2)
 
-| ID  | Story                                                 | Depends on | Status      | Notes                                                            |
-| --- | ----------------------------------------------------- | ---------- | ----------- | ---------------------------------------------------------------- |
-| J1  | Sticky bottom action bar (voter site)                 | D5         | Done       | #nav-row fixed to bottom with safe-area padding, #app padding-bottom added |
-| J2  | Sticky top progress bar                               | D6         | Done       | #progress-bar-container sticky with --paper background                |
+| ID  | Story                                                 | Depends on | Status      | Notes                                                                                                 |
+| --- | ----------------------------------------------------- | ---------- | ----------- | ----------------------------------------------------------------------------------------------------- |
+| J1  | Sticky bottom action bar (voter site)                 | D5         | Done        | #nav-row fixed to bottom with safe-area padding, #app padding-bottom added                            |
+| J2  | Sticky top progress bar                               | D6         | Done        | #progress-bar-container sticky with --paper background                                                |
 | J3  | Replace hover-reliant states with tap/active feedback | D4         | Done        | Added :active scale transform; wrapped :hover in @media (hover:hover) to prevent stuck hover on touch |
-| J4  | Visual identity refresh                               | E3         | Not Started | **Superseded — implement Epic M (M0–M2) instead of this story.** |
-| J5  | Single-column options by default on phones            | D3, E1     | Done       | Single-column breakpoint widened from 480px to 599px             |
+| J4  | Visual identity refresh                               | E3         | Not Started | **Superseded — implement Epic M (M0–M2) instead of this story.**                                      |
+| J5  | Single-column options by default on phones            | D3, E1     | Done        | Single-column breakpoint widened from 480px to 599px                                                  |
 
 ## Epic K — Multi-Board Support (v2)
 
-| ID  | Story                                              | Depends on | Status      | Notes |
-| --- | -------------------------------------------------- | ---------- | ----------- | ----- |
-| K1  | Boards table + data migration                      | B1         | Done        | Added boards table, board_id to participants/questions/voter_progress, migration script creates default board for existing data |
-| K2  | Admin endpoints: list & create boards              | K1, F2     | Done        | GET/POST /api/admin/boards with auto-slug generation and collision suffix |
-| K3  | Scope existing admin endpoints to a board          | K1, K2     | Done        | Added /boards/:boardId/participants, /questions, /dashboard, /results, /export — all filter by board_id with 404 for invalid boardId |
-| K4  | Board-scoped public voter site                     | K1, C1–C4  | Done        | Added /vote/:slug route, /api/board/:slug/* endpoints, namespaced voterId in localStorage, / redirects to /vote/default |
-| K5  | Admin panel: Boards list as the new top-level view | K2, F6     | Done        | Boards list as initial view, board creation, board-scoped tabs (dashboard/manage/results), per-board copy voter link |
+| ID  | Story                                              | Depends on | Status | Notes                                                                                                                                |
+| --- | -------------------------------------------------- | ---------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| K1  | Boards table + data migration                      | B1         | Done   | Added boards table, board_id to participants/questions/voter_progress, migration script creates default board for existing data      |
+| K2  | Admin endpoints: list & create boards              | K1, F2     | Done   | GET/POST /api/admin/boards with auto-slug generation and collision suffix                                                            |
+| K3  | Scope existing admin endpoints to a board          | K1, K2     | Done   | Added /boards/:boardId/participants, /questions, /dashboard, /results, /export — all filter by board_id with 404 for invalid boardId |
+| K4  | Board-scoped public voter site                     | K1, C1–C4  | Done   | Added /vote/:slug route, /api/board/:slug/\* endpoints, namespaced voterId in localStorage, / redirects to /vote/default             |
+| K5  | Admin panel: Boards list as the new top-level view | K2, F6     | Done   | Boards list as initial view, board creation, board-scoped tabs (dashboard/manage/results), per-board copy voter link                 |
 
 ## Epic L — Deployment: VPS + Container-Portable Packaging (v2)
 
-| ID  | Story                                  | Depends on     | Status      | Notes |
-| --- | -------------------------------------- | -------------- | ----------- | ----- |
-| L1  | Dockerfile                             | A2, B1     | Done        | Node 20-alpine, npm install --production, CMD inits DB then starts server |
-| L2  | docker-compose with a persisted volume | L1         | Done        | Single service, db volume mount, env_file for config |
-| L3  | Updated DEPLOY.md covering both paths  | L2, H2, H3, H4 | Done        | Rewritten with Path A (bare VPS) and Path B (Docker) sections |
+| ID  | Story                                  | Depends on     | Status | Notes                                                                     |
+| --- | -------------------------------------- | -------------- | ------ | ------------------------------------------------------------------------- |
+| L1  | Dockerfile                             | A2, B1         | Done   | Node 20-alpine, npm install --production, CMD inits DB then starts server |
+| L2  | docker-compose with a persisted volume | L1             | Done   | Single service, db volume mount, env_file for config                      |
+| L3  | Updated DEPLOY.md covering both paths  | L2, H2, H3, H4 | Done   | Rewritten with Path A (bare VPS) and Path B (Docker) sections             |
 
 ## Epic M — Full UI/UX Redesign (v2)
 
-| ID  | Story                                                     | Depends on     | Status      | Notes                                                       |
-| --- | --------------------------------------------------------- | -------------- | ----------- | ----------------------------------------------------------- |
-| M0  | Design system foundation                                  | None           | Done                  | DESIGN.md created; both CSS surfaces updated with shared :root tokens (ink/gold/paper); Fraunces+Inter fonts added |
-| M1  | Redesign the voter-facing flow shell                      | M0, J1, J2, J5 | Done                  | Nav bar styled as --ink bar with --gold Next; avatar palette deduped; no indigo remains |
-| M2  | Selection & completion micro-interactions ("the verdict") | M1             | Done                  | stampIn animation on option tap, stampReveal on completion screen with SVG icon + 'The verdict is in.' copy |
-| M3  | Redesign the admin panel to match                         | M0, K5         | Done                  | Admin header styled as --ink bar; stat cards use --gold     |
-| M4  | Empty states                                              | M3, K5, F5     | Done                  | Empty states for boards, participants, questions, results, and activity with SVG icons |
-| M5  | Loading states                                            | M1, M3         | Done                  | Skeleton placeholders on voter site (loading card) and admin (stat cards, list rows) |
-| M6  | Error / edge states                                       | M1, K4, F1     | Done                  | Error screen for invalid boards; answer retry toast on POST failure; /vote/:slug always serves HTML |
-| M7  | Iconography & wordmark                                    | M0             | Done                  | Gavel SVG wordmark on voter welcome + admin header; empty-state line icons created |
-| M8  | Dark mode (optional)                                      | M0, M1, M3     | Done                  | @media (prefers-color-scheme: dark) token overrides in both CSS surfaces |
+| ID  | Story                                                     | Depends on     | Status | Notes                                                                                                              |
+| --- | --------------------------------------------------------- | -------------- | ------ | ------------------------------------------------------------------------------------------------------------------ |
+| M0  | Design system foundation                                  | None           | Done   | DESIGN.md created; both CSS surfaces updated with shared :root tokens (ink/gold/paper); Fraunces+Inter fonts added |
+| M1  | Redesign the voter-facing flow shell                      | M0, J1, J2, J5 | Done   | Nav bar styled as --ink bar with --gold Next; avatar palette deduped; no indigo remains                            |
+| M2  | Selection & completion micro-interactions ("the verdict") | M1             | Done   | stampIn animation on option tap, stampReveal on completion screen with SVG icon + 'The verdict is in.' copy        |
+| M3  | Redesign the admin panel to match                         | M0, K5         | Done   | Admin header styled as --ink bar; stat cards use --gold                                                            |
+| M4  | Empty states                                              | M3, K5, F5     | Done   | Empty states for boards, participants, questions, results, and activity with SVG icons                             |
+| M5  | Loading states                                            | M1, M3         | Done   | Skeleton placeholders on voter site (loading card) and admin (stat cards, list rows)                               |
+| M6  | Error / edge states                                       | M1, K4, F1     | Done   | Error screen for invalid boards; answer retry toast on POST failure; /vote/:slug always serves HTML                |
+| M7  | Iconography & wordmark                                    | M0             | Done   | Gavel SVG wordmark on voter welcome + admin header; empty-state line icons created                                 |
+| M8  | Dark mode (optional)                                      | M0, M1, M3     | Done   | @media (prefers-color-scheme: dark) token overrides in both CSS surfaces                                           |
+
+---
+
+## Epic N — Critical Production & Bug Fixes (v2 review)
+
+| ID  | Story                                                    | Depends on | Status      | Notes                                                                                                                            |
+| --- | -------------------------------------------------------- | ---------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| N1  | Self-healing schema migration on every server startup    | K1         | Done        | migrate() called from db/index.js init() before loading DB connection; tested against pre-migration schema — auto-creates boards table, adds board_id cols, creates default board, preserves existing data |
+| N2  | Document the upgrade path in DEPLOY.md                   | N1         | Not Started |                                                                                                                                  |
+| N3  | Fix duplicate/conflicting retry-button handlers          | M6         | Not Started |                                                                                                                                  |
+| N4  | Retroactive DECISIONS.md entries + reinforced discipline | None       | Not Started |                                                                                                                                  |
+
+## Epic O — CSS Consistency & Design System Enforcement (v2 review)
+
+| ID  | Story                                                              | Depends on | Status      | Notes                                                            |
+| --- | ------------------------------------------------------------------ | ---------- | ----------- | ---------------------------------------------------------------- |
+| O1  | Fix design-token parity between voter site and admin panel         | M0         | Not Started | Missing `--shadow-lg` + dark-mode shadow overrides in admin.html |
+| O2  | Extend the tap/hover touch fix (J3) to the admin panel             | J3         | Not Started | 6 unguarded `:hover` rules found, 0 touch-guarded                |
+| O3  | Remove layout-shifting hover states on list rows                   | O2         | Not Started | `.board-row:hover` / `.result-row:hover` change margin/padding   |
+| O4  | Establish and apply a real corner-radius scale                     | M0         | Not Started | `--radius` barely used; real values are hardcoded magic numbers  |
+| O5  | Consolidate duplicate `#app` rule and redundant hover-guard blocks | None       | Not Started | `#app` declared 3x in public/styles.css                          |
+| O6  | Fix the missed unguarded hover rule on the voter site's nav bar    | J3         | Not Started | `#nav-row .btn:hover` — Back/Next buttons, tapped every question |
+| O7  | Introduce a documented z-index scale                               | M0         | Not Started | Currently ad hoc: 10, 10, 100, 1000                              |
 
 ---
 
@@ -151,9 +174,6 @@ This file is the single source of truth for build progress. It works alongside `
 
 _(The agent should keep this section updated to whatever story/stories are actively in progress, so anyone opening this file can see the current state in one glance without reading the whole table.)_
 
-**Status:** v1 (Epics A–H) complete and deployed. v2 (Sections 12–13 of `verdict-spec.md`) — **all epics complete**.
-- I1: Results tab bug fix
-- K1–K5: Multi-board support (boards table, board-scoped admin/public endpoints, admin boards list)
-- J1/J2/J3/J5: Mobile sticky nav/sticky progress bar/tap feedback/single-column breakpoint
-- M0–M8: Full design system (DESIGN.md), voter redesign with stamp animation, admin redesign, empty/loading/error states, gavel wordmark, dark mode
-- L1–L3: Dockerfile, docker-compose.yml, updated DEPLOY.md with bare-VPS + Docker paths
+**Status:** v1 (Epics A–H) and v2 (Sections 12–13, Epics I–M) complete and deployed — but a hands-on review (Section 14) found a critical production bug plus a real code bug and several CSS consistency gaps that the "Done" statuses didn't catch. Starting the review fix-up pass now.
+**Currently working on:** —
+**Next up:** N2 (deployment docs) → N3 (duplicate retry handler) → N4 (DECISIONS.md) → O1 (token parity) → O2/O3/O6 (touch/hover consistency) → O4/O5/O7 (structural CSS cleanup, lowest urgency).

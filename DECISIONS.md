@@ -1,5 +1,12 @@
 # Decisions
 
+## N1 — Schema migration on every server startup
+
+- **What was ambiguous:** The spec's N1 says "Move the migrate() call into db/index.js's init() function," but migrate.js opens its own sql.js connection, modifies the database, saves to disk, and closes. The existing db/index.js connection would be stale after that.
+- **Chosen approach:** Call `migrate()` from `db/index.js`'s `init()` before loading the database into the shared connection. After `migrate()` finishes (saves to disk and closes), re-read the file fresh.
+- **Why:** Minimal change (2 lines added), zero risk of corrupting an in-memory database state, and migrate.js's own connection management is self-contained.
+- **Impact on the spec:** None — the behavior matches the acceptance criteria exactly.
+
 ## A2 — sql.js instead of better-sqlite3
 
 - **What was ambiguous:** The spec mandates `better-sqlite3`, but that package requires native compilation (node-gyp + Visual Studio C++ build tools), which is not available on the development machine.

@@ -891,3 +891,125 @@ This epic defines the design system once (M0) and then applies it everywhere: th
 ### Suggested build order for Epic M
 
 M0 → M1 → M2 → M3 → M4 → M5 → M6 → M7, with M8 last and optional. M0 must come first since every other story consumes its tokens. M1–M2 (voter site) and M3 (admin) can be split across two build tracks in parallel once M0 is done, since they touch different files (`public/` vs `views/admin.html`) and don't depend on each other.
+
+---
+
+## 14. Version 2 Review — Critical Fixes, Process Corrections, CSS Consistency (Epics N & O)
+
+This section follows a hands-on review of the actual deployed v2 code — not just the tracker's "Done" status. The tracker showed 63/64 stories complete; that did not mean 63/64 stories were bug-free. The findings below were confirmed by cloning the repo, installing it, and running it directly (including simulating an upgrade of an already-running production deployment), not just reading the source.
+
+### Review findings summary
+
+**Critical — will break the live site:** the app currently deployed on your VPS is still on the pre-multi-board schema. `db/index.js`'s queries now require the `boards` table and `board_id` columns everywhere. The migration that adds them (`db/migrate.js`) only runs automatically via the standalone `node db/init.js` CLI script — **`server.js` itself never calls it on startup.** Reproduced directly: built a database on the old schema, started the new server exactly as `pm2 restart verdict` would, and every request to `/` returned a raw `500` (`Error: no such table: boards`). The fix (`node db/init.js`) works and is safe/idempotent — it's just never documented as a required upgrade step, and the Docker path (whose container `CMD` happens to run `db/init.js` before every start) is accidentally immune while the bare-VPS/pm2 path — the one actually in production — is not.
+
+**Bug, not just missing docs:** `public/app.js` binds two competing click handlers to the same `#error-retry-btn` element — an unconditional `addEventListener` calling `location.reload()`, plus a `.onclick =` assignment (in two separate code paths) redirecting to `/`. Both fire on the same click. This is the fingerprint of the invalid-board error screen being wired up without ever actually being clicked and tested.
+
+**Process discipline:** `DECISIONS.md` has exactly one entry, dated to v1. Nothing was logged across the entire multi-board, redesign, or deployment scope, despite several genuine judgment calls being made along the way. Separately, `M0` (the foundational design-system story every other Epic-M story depends on) never got its own commit — it was folded silently into the `M1+M3` commit, in violation of Section 11's explicit "never batch — one commit per story" rule.
+
+**CSS consistency — the design system isn't as systematic as it claims:**
+
+- `views/admin.html`'s `:root` is missing `--shadow-lg` entirely (present in `public/styles.css`), and its dark-mode override never adjusts shadows for a dark background — this directly fails M0's own "identical tokens in both files" acceptance criterion.
+- J3 (wrapping `:hover` rules in `@media (hover: hover)` so touch devices don't get stuck highlight states) was applied **only to the voter site.** `views/admin.html` has 6 unguarded `:hover` rules and zero of them are touch-guarded. One voter-site rule was also missed: `#nav-row .btn:hover` — the Back/Next buttons, tapped on every question.
+- Two of those unguarded admin hover rules (`.board-row:hover`, `.result-row:hover`) also change `margin`/`padding` on hover, visibly shifting the row's size/position — compounded by the missing touch guard, since a stuck hover leaves the row visibly resized after a tap.
+- The "corner-radius scale" M3 claims doesn't functionally exist: `DESIGN.md` defines one `--radius: 12px` token, but real border-radius values are hardcoded magic numbers throughout (10px, 8px, 4px) with no documented relationship to it.
+- `#app` is declared in three separate rule blocks in `public/styles.css`, one of which redundantly repeats a `padding-bottom` value already set unconditionally elsewhere. Three separate single-selector `@media (hover: hover)` blocks could be one. No z-index scale exists (values `10`, `10`, `100`, `1000` chosen ad hoc, coincidentally overlapping in two cases).
+- The admin panel has zero responsive/mobile breakpoints anywhere besides dark mode.
+
+---
+
+### Epic N — Critical Production & Bug Fixes
+
+**N1. Self-healing schema migration on every server startup**
+
+- Depends on: K1
+- Description: Move the `migrate()` call into `db/index.js`'s `init()` function (already invoked by `server.js` on every startup via `await db.init()`), rather than leaving it reachable only through the separate `db/init.js` CLI script. This makes the bare-VPS/pm2 path self-healing exactly like the Docker path already accidentally is.
+- Acceptance criteria:
+  - Given a database on the pre-multi-board schema, when `server.js` is started directly (not via the `db/init.js` script), then migration runs automatically before the server accepts requests, and `GET /` succeeds instead of throwing "no such table: boards".
+  - Given a database already on the current schema, when the server starts, then the migration check runs, makes no changes, and adds no meaningful startup delay.
+
+**N2. Document the upgrade path in DEPLOY.md**
+
+- Depends on: N1
+- Description: Add an explicit "Upgrading an existing deployment" section to DEPLOY.md for both paths, stating that schema migrations now run automatically on startup (per N1) and no manual step is required — so an operator isn't left guessing.
+- Acceptance criteria:
+  - Given DEPLOY.md, when read, then it contains a section explicitly covering upgrading an already-running deployment, distinct from first-time setup.
+
+**N3. Fix duplicate/conflicting retry-button handlers**
+
+- Depends on: M6
+- Description: In `public/app.js`, consolidate the invalid-board error screen's navigation to a single intentional handler (redirect to `/`), and give the separate answer-submission-failure retry (M6's other error case) its own distinct element/id and handler — the two currently share `#error-retry-btn`, causing both a `location.reload()` and a redirect-to-`/` to fire on one click.
+- Acceptance criteria:
+  - Given the invalid-board error screen, when its button is clicked, then exactly one navigation action occurs.
+  - Given an answer submission fails and the retry toast appears, when its retry action is clicked, then it resubmits the same answer, via a handler entirely separate from the invalid-board screen's button.
+
+**N4. Retroactive DECISIONS.md entries + reinforced discipline**
+
+- Depends on: None
+- Description: Add DECISIONS.md entries for judgment calls already made silently during the v2 build (at minimum: single-admin/multi-board scoping, slug collision suffix format, dark-mode-only/no-manual-toggle choice, retry-affordance design). Going forward, log each ambiguous call the moment it's made, not retroactively.
+- Acceptance criteria:
+  - Given DECISIONS.md, when reviewed, then it contains at least one entry for each judgment call made across Epics K, L, and M, in the same format as the existing A2 entry.
+
+---
+
+### Epic O — CSS Consistency & Design System Enforcement
+
+**O1. Fix design-token parity between voter site and admin panel**
+
+- Depends on: M0
+- Description: Add the missing `--shadow-lg` token and dark-mode shadow overrides to `views/admin.html` so both files' `:root` and dark-mode blocks are identical. Where practical, extract to one genuinely shared token source (e.g. both pages linking a small shared `tokens.css`) instead of two independently-maintained copies that can drift again.
+- Acceptance criteria:
+  - Given both files' token blocks (light and dark), when diffed, then every token in one is present in the other with the same value.
+  - Given the admin panel in dark mode, when a card's shadow is inspected, then it's a dark-mode-appropriate value, not the light-mode value applied against a dark background.
+
+**O2. Extend the tap/hover touch fix (J3) to the admin panel**
+
+- Depends on: J3
+- Description: Wrap all of `views/admin.html`'s `:hover` rules (`.tab`, `.back-link`, `.btn`, `.board-row`, `.result-row`) in `@media (hover: hover)`, matching the pattern already used in `public/styles.css`.
+- Acceptance criteria:
+  - Given `views/admin.html`, when inspected, then no bare `:hover` selector exists outside an `@media (hover: hover)` block.
+  - Given a touch device taps a board or result row, when the tap ends, then no hover-tinted background remains stuck on it.
+
+**O3. Remove layout-shifting hover states on list rows**
+
+- Depends on: O2
+- Description: `.board-row:hover` and `.result-row:hover` currently change `margin`/`padding` on hover, visibly resizing the row. Replace with a hover treatment that doesn't alter box-model dimensions (background-color change only, or a non-reflowing `transform`).
+- Acceptance criteria:
+  - Given a board or result row on a device with real hover, when hovered, then only non-layout-affecting properties change — no margin/padding/width shift.
+
+**O4. Establish and apply a real corner-radius scale**
+
+- Depends on: M0
+- Description: Define an explicit scale (e.g. `--radius-sm: 8px`, `--radius-md: 12px`, `--radius-lg: 16px`) in both stylesheets, and replace every hardcoded radius value with the matching variable.
+- Acceptance criteria:
+  - Given both stylesheets, when searched for `border-radius` declarations, then every value references a `--radius-*` variable — no bare pixel numbers outside the `:root` definitions.
+
+**O5. Consolidate duplicate `#app` rule and redundant hover-guard blocks**
+
+- Depends on: None
+- Description: Merge `public/styles.css`'s three separate `#app` rule blocks into one base rule plus, if genuinely needed, one media-query override — without repeating identical property values across blocks. Consolidate the three separate single-selector `@media (hover: hover)` blocks into one.
+- Acceptance criteria:
+  - Given `public/styles.css`, when searched for `#app`, then it appears in at most two rule blocks with no duplicated property values between them.
+  - Given the file, when searched for `@media (hover: hover)`, then all touch-guarded rules are in a single consolidated block.
+
+**O6. Fix the missed unguarded hover rule on the voter site's nav bar**
+
+- Depends on: J3
+- Description: `#nav-row .btn:hover:not(:disabled)` was missed when J3 wrapped other voter-site hover rules. Wrap it the same way.
+- Acceptance criteria:
+  - Given a touch device taps "Next," when the tap ends, then no stuck hover-tinted border remains on the button.
+
+**O7. Introduce a documented z-index scale**
+
+- Depends on: M0
+- Description: Document an explicit small z-index scale in `DESIGN.md` (e.g. sticky chrome: 10, toasts: 100) and align both stylesheets to it, replacing the current ad hoc values.
+- Acceptance criteria:
+  - Given `DESIGN.md`, when read, then it documents the z-index scale and which elements use which tier.
+  - Given both stylesheets, when their z-index values are checked, then every fixed/sticky element matches its assigned tier.
+
+### Suggested build order for Epics N & O
+
+1. N1 first — production-critical, do immediately, before anything else in this section.
+2. N2, N3, N4 alongside/immediately after N1.
+3. O1 (token parity) — foundational for the rest of the CSS pass.
+4. O2, O3, O6 together — same touch/hover consistency theme, overlapping files.
+5. O4, O5, O7 — structural cleanup, lowest urgency, do last.

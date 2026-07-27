@@ -11,6 +11,8 @@ async function init() {
   if (!fs.existsSync(DB_PATH)) {
     throw new Error('Database not found. Run node db/init.js first.');
   }
+  const migrate = require('./migrate');
+  await migrate();
   const buffer = fs.readFileSync(DB_PATH);
   db = new SQL.Database(buffer);
 }
