@@ -154,7 +154,7 @@ This file is the single source of truth for build progress. It works alongside `
 | N1  | Self-healing schema migration on every server startup    | K1         | Done        | migrate() called from db/index.js init() before loading DB connection; tested against pre-migration schema — auto-creates boards table, adds board_id cols, creates default board, preserves existing data |
 | N2  | Document the upgrade path in DEPLOY.md                   | N1         | Done        | Added "Upgrading an existing deployment" section with git pull + pm2 restart for bare VPS and docker compose for Docker path, explaining auto-migration |                                                                                                                                  |
 | N3  | Fix duplicate/conflicting retry-button handlers          | M6         | Done        | Removed unconditional addEventListener calling location.reload() from error-retry-btn; .onclick redirect to / remains as sole handler; answer-submission retry toast already had its own distinct element (#answer-retry) and handler |                                                                                                                                  |
-| N4  | Retroactive DECISIONS.md entries + reinforced discipline | None       | Not Started |                                                                                                                                  |
+| N4  | Retroactive DECISIONS.md entries + reinforced discipline | None       | Done        | Added entries for: single-admin multi-board scoping (K), slug collision suffix format (K2), dark-mode-only/no-manual-toggle (M8), answer retry affordance design (M6), plus the N1 entry added earlier |                                                                                                                                  |
 
 ## Epic O — CSS Consistency & Design System Enforcement (v2 review)
 
@@ -176,4 +176,4 @@ _(The agent should keep this section updated to whatever story/stories are activ
 
 **Status:** v1 (Epics A–H) and v2 (Sections 12–13, Epics I–M) complete and deployed — but a hands-on review (Section 14) found a critical production bug plus a real code bug and several CSS consistency gaps that the "Done" statuses didn't catch. Starting the review fix-up pass now.
 **Currently working on:** —
-**Next up:** N4 (DECISIONS.md) → O1 (token parity) → O2/O3/O6 (touch/hover consistency) → O4/O5/O7 (structural CSS cleanup, lowest urgency).
+**Next up:** O1 (token parity) → O2/O3/O6 (touch/hover consistency) → O4/O5/O7 (structural CSS cleanup, lowest urgency).
