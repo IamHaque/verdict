@@ -160,7 +160,7 @@ This file is the single source of truth for build progress. It works alongside `
 
 | ID  | Story                                                              | Depends on | Status      | Notes                                                            |
 | --- | ------------------------------------------------------------------ | ---------- | ----------- | ---------------------------------------------------------------- |
-| O1  | Fix design-token parity between voter site and admin panel         | M0         | Not Started | Missing `--shadow-lg` + dark-mode shadow overrides in admin.html |
+| O1  | Fix design-token parity between voter site and admin panel         | M0         | Done        | Created shared public/tokens.css loaded by both pages; removed inline :root blocks from both styles.css and admin.html; dark --shadow and --shadow-lg now present in both surfaces |
 | O2  | Extend the tap/hover touch fix (J3) to the admin panel             | J3         | Not Started | 6 unguarded `:hover` rules found, 0 touch-guarded                |
 | O3  | Remove layout-shifting hover states on list rows                   | O2         | Not Started | `.board-row:hover` / `.result-row:hover` change margin/padding   |
 | O4  | Establish and apply a real corner-radius scale                     | M0         | Not Started | `--radius` barely used; real values are hardcoded magic numbers  |
@@ -176,4 +176,4 @@ _(The agent should keep this section updated to whatever story/stories are activ
 
 **Status:** v1 (Epics A–H) and v2 (Sections 12–13, Epics I–M) complete and deployed — but a hands-on review (Section 14) found a critical production bug plus a real code bug and several CSS consistency gaps that the "Done" statuses didn't catch. Starting the review fix-up pass now.
 **Currently working on:** —
-**Next up:** O1 (token parity) → O2/O3/O6 (touch/hover consistency) → O4/O5/O7 (structural CSS cleanup, lowest urgency).
+**Next up:** O2/O3/O6 (touch/hover consistency) → O4/O5/O7 (structural CSS cleanup, lowest urgency).
